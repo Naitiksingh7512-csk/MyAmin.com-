@@ -62,6 +62,43 @@ const syncSupportRealtime = async (user) => {
     })
     .subscribe();
 };
+const renderPasskeyVerifyControl = (session, expectedUserId) => {
+  const panel = $("adminVerifiedPanel");
+  if (!panel || !session?.user || panel.querySelector("#verifyAdminPasskey")) return;
+  const button = document.createElement("button");
+  button.type = "button";
+  button.id = "verifyAdminPasskey";
+  button.className = "btn btn-green";
+  button.textContent = "Verify Owner with Touch ID / Passkey";
+  button.addEventListener("click", async () => {
+    button.disabled = true;
+    say("adminLoginMessage", "Touch ID / Passkey prompt खोला जा रहा है…");
+    try {
+      const { data, error } = await supabase.auth.signInWithPasskey();
+      if (error) throw error;
+      const verifiedUser = data?.user || data?.session?.user;
+      if (verifiedUser?.id !== expectedUserId || verifiedUser?.app_metadata?.role !== "admin") {
+        await supabase.auth.signOut();
+        throw new Error("यह Passkey उसी Owner Admin account की नहीं है।");
+      }
+      const { data: member, error: memberError } = await supabase
+        .from("admin_team_members").select("role,status").eq("user_id", expectedUserId).maybeSingle();
+      if (memberError) throw memberError;
+      if (member?.role !== "admin" || member?.status !== "active") {
+        throw new Error("Owner Admin membership active नहीं है। प्रवेश रोक दिया गया है।");
+      }
+      sessionStorage.setItem("myamin_admin_passkey_verified", expectedUserId + ":" + Date.now());
+      const details = $("adminVerifiedDetails");
+      if (details) details.hidden = false;
+      say("adminLoginMessage", "Password और Touch ID / Passkey verified हैं। Administration खोला जा रहा है…");
+      window.setTimeout(() => { window.location.href = "ma-control-9f2c7a61b4e8.html"; }, 500);
+    } catch (error) {
+      say("adminLoginMessage", "Passkey verification पूरी नहीं हुई: " + (error?.message || "कृपया दोबारा कोशिश करें।"), true);
+      button.disabled = false;
+    }
+  });
+  panel.appendChild(button);
+};
 const renderPasskeyControls = (session) => {
   const panel = $("adminVerifiedPanel");
   if (!panel || !session?.user || session.user.app_metadata?.role !== "admin") return;
@@ -456,24 +493,9 @@ const handleAdminLogin = async (event) => {
     renderPasskeyControls(data.session);
     return;
   }
-  if (message) { message.textContent = "Password verified. अब दूसरी सुरक्षा जाँच के लिए Touch ID / Passkey confirm करें।"; message.style.display = "block"; message.style.color = ""; }
-  const { data: biometricData, error: biometricError } = await supabase.auth.signInWithPasskey();
-  if (biometricError) throw biometricError;
-  if (biometricData.user?.id !== user.id) {
-    await supabase.auth.signOut();
-    throw new Error("Passkey दूसरे account की है। उसी Admin Owner account की Passkey इस्तेमाल करें।");
-  }
-  const { data: activeMember, error: activeMemberError } = await supabase.from("admin_team_members").select("role,status").eq("user_id", user.id).maybeSingle();
-  if (activeMemberError) throw activeMemberError;
-  if (biometricData.user?.app_metadata?.role !== "admin" || activeMember?.role !== "admin" || activeMember?.status !== "active") {
-    await supabase.auth.signOut();
-    throw new Error("Passkey के बाद Admin verification असफल हुआ।");
-  }
-  sessionStorage.setItem("myamin_admin_passkey_verified", user.id + ":" + Date.now());
-  if (message) { message.textContent = "Password और Touch ID / Passkey verified हैं। Admin Dashboard खोल सकते हैं।"; message.style.display = "block"; message.style.color = ""; }
+  if (message) { message.textContent = "Password verified. अब नीचे दिए गए बटन को दबाकर Touch ID / Passkey की पुष्टि करें।"; message.style.display = "block"; message.style.color = ""; }
   if (verified) verified.hidden = false;
-  if (verifiedDetails) verifiedDetails.hidden = false;
-  setTimeout(() => { window.location.href = "ma-control-9f2c7a61b4e8.html"; }, 700);
+  renderPasskeyVerifyControl(data.session, user.id);
  }catch(e){if(message){message.textContent=e.message||"Admin login असफल हुआ।";message.style.display="block";message.style.color="#a12626";}}
  finally{if(button)button.disabled=false;}
 };
