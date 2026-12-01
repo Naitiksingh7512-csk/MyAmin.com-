@@ -1442,12 +1442,12 @@ $("closeCustomerAccount")?.addEventListener("click",()=>$("customerAccountDialog
   const showLogin=()=>{if(section){section.classList.add("active");section.scrollIntoView({behavior:"smooth",block:"start"});setTimeout(()=>$("adminEmail")?.focus({preventScroll:true}),350);}else{window.location.hash="adminLogin";}};
   try{
     if(!client?.auth)throw new Error("Secure sign-in is not ready. Refresh the page and try again.");
-    const {data:{user},error:userError}=await client.auth.getUser();
-    if(userError)throw userError;
-    if(!user||user.id!==ownerId||user.app_metadata?.role!=="admin"){showLogin();return;}
+    // Start WebAuthn immediately inside this tap. An awaited getUser() before this
+    // call loses Safari's transient user activation and can prevent the Touch ID prompt.
     const {data:passkeyData,error:passkeyError}=await client.auth.signInWithPasskey();
     if(passkeyError)throw passkeyError;
-    if(passkeyData?.user?.id!==ownerId||passkeyData?.user?.app_metadata?.role!=="admin"){
+    const verifiedUser=passkeyData?.user||passkeyData?.session?.user;
+    if(verifiedUser?.id!==ownerId||verifiedUser?.app_metadata?.role!=="admin"){
       sessionStorage.removeItem("myamin_admin_passkey_verified");
       await client.auth.signOut();
       throw new Error("The passkey did not verify the Owner Admin account.");
