@@ -869,8 +869,8 @@ header{
 
 <link rel="icon" type="image/x-icon" href="./favicon.ico?v=20261201-homepin">
 
-<link rel="apple-touch-icon" href="/MyAmin.com-/assets/myamin-black-logo.jpg?v=20261124-black6">
-<meta name="msapplication-TileImage" content="/MyAmin.com-/assets/myamin-black-logo.jpg?v=20261124-black6">
+<link rel="apple-touch-icon" href="/MyAmin.in-/assets/myamin-black-logo.jpg?v=20261124-black6">
+<meta name="msapplication-TileImage" content="/MyAmin.in-/assets/myamin-black-logo.jpg?v=20261124-black6">
 </head>
 
 <body>
@@ -879,7 +879,7 @@ header{
 <header>
   <nav class="nav">
     <a class="logo" href="#home" aria-label="My Amin Home">
-      <img class="logo-image" src="assets/myamin-logo.svg?v=20261106-3" alt="MyAmin.com — आपकी जमीन, आपकी जानकारी">
+      <img class="logo-image" src="assets/myamin-logo.svg?v=20261106-3" alt="MyAmin.in — आपकी जमीन, आपकी जानकारी">
     </a>
 
     <div class="navlinks">
@@ -1081,12 +1081,12 @@ header{
         <div class="id-card-disclaimer">MY AMIN PROFILE CARD · NOT A GOVERNMENT ID OR PROFESSIONAL LICENCE</div>
       </article>
       <article class="id-card-back">
-        <div class="id-back-brand">MyAmin.com <span>YOUR LAND. YOUR INFORMATION.</span></div>
+        <div class="id-back-brand">MyAmin.in <span>YOUR LAND. YOUR INFORMATION.</span></div>
         <div class="id-qr-pair">
-          <div class="id-qr-unit"><div class="id-qr-frame"><img id="cardQr" alt="QR code opening this Amin profile on MyAmin.com"></div><strong>MY AMIN QR</strong><small>Verify profile · View services · Pay Amin</small></div>
+          <div class="id-qr-unit"><div class="id-qr-frame"><img id="cardQr" alt="QR code opening this Amin profile on MyAmin.in"></div><strong>MY AMIN QR</strong><small>Verify profile · View services · Pay Amin</small></div>
           
         </div>
-        <span class="id-site-url">MyAmin.com · One QR for profile and payment</span>
+        <span class="id-site-url">MyAmin.in · One QR for profile and payment</span>
         <p>Scan once to open the Amin profile, verify the profile ID, view services and use the payment option shown on that profile. Always verify the payee name before paying.</p>
         <div class="id-back-footer">MY AMIN · PROFILE CARD</div>
       </article>
@@ -1286,7 +1286,7 @@ header{
 
 <footer>
   <div class="footer-inner">
-    <div class="footer-brand"><a class="logo" href="#home" aria-label="My Amin Home"><img class="logo-image" src="assets/myamin-logo.svg?v=20261106-3" alt="MyAmin.com — आपकी जमीन, आपकी जानकारी"></a><p>आपकी जमीन, आपकी जानकारी।<br>भूमि सेवाओं की जानकारी और अमीन संपर्क का मंच।</p></div>
+    <div class="footer-brand"><a class="logo" href="#home" aria-label="My Amin Home"><img class="logo-image" src="assets/myamin-logo.svg?v=20261106-3" alt="MyAmin.in — आपकी जमीन, आपकी जानकारी"></a><p>आपकी जमीन, आपकी जानकारी।<br>भूमि सेवाओं की जानकारी और अमीन संपर्क का मंच।</p></div>
     <div><strong data-en="Quick Links" data-hi="त्वरित लिंक">Quick Links</strong><p><a href="#find" data-en="Find an Amin" data-hi="अमीन खोजें">Find an Amin</a><br><a href="#portals" data-en="Government Portals" data-hi="सरकारी पोर्टल">Government Portals</a><br><a href="#idmaker" data-en="ID Card Maker" data-hi="आईडी कार्ड निर्माता">ID Card Maker</a><br><a href="#report" data-en="Report a Bug" data-hi="समस्या बताएँ">Report a Bug</a><br><!-- Public Admin Login quick link removed; Admin access remains protected by Supabase verification. --></p></div>
     <div><strong data-en="Important" data-hi="महत्वपूर्ण">Important</strong><p data-en="My Amin is not a government department. Use official websites for government services. Created by Naitik Singh." data-hi="My Amin सरकारी विभाग नहीं है। सरकारी सेवाओं के लिए आधिकारिक वेबसाइट देखें। Created by Naitik Singh.">My Amin is not a government department. Use official websites for government services. Created by Naitik Singh.</p></div>
   </div>
@@ -2408,7 +2408,7 @@ $("idForm").addEventListener("submit",async e=>{
   const upiId=$("idUpiId").value.trim();
   if(upiId&&!/^[A-Za-z0-9._-]{2,256}@[A-Za-z0-9.-]{2,64}$/.test(upiId)){toast("Please enter a valid UPI ID, such as name@bank.");return;}
   /* One QR opens the Amin profile page; identity and payment options live on that page. */
-  const site="https://naitiksingh7512-csk.github.io/MyAmin.com-/?profile="+encodeURIComponent(cardId);
+  const site="https://www.myamin.in/?profile="+encodeURIComponent(cardId);
   $("cardQr").src="https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=8&data="+encodeURIComponent(site);
   window.generatedAminCard={id:cardId,name:$("idName").value.trim(),upiId,upiQr:window.idUpiQrData||"",profileUrl:site};
   $("downloadAminCard").disabled=false;
@@ -2734,7 +2734,7 @@ async function openQrAminProfile(){
   const {data:amin,error}=await client.rpc("get_public_amin_profile",{p_profile_uid:id});
    if(error) throw error;
    if(!amin){
-   box.innerHTML='<div class="list-item"><strong>Profile not found or not yet approved.</strong><p>This public profile QR works only after the Amin profile has been saved in MyAmin.com and approved by Admin.</p><p>Profile ID: '+safe(id)+'</p></div>';
+   box.innerHTML='<div class="list-item"><strong>Profile not found or not yet approved.</strong><p>This public profile QR works only after the Amin profile has been saved in MyAmin.in and approved by Admin.</p><p>Profile ID: '+safe(id)+'</p></div>';
    return;
   }
   const services=Array.isArray(amin.services)?amin.services:[];
