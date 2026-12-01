@@ -311,7 +311,7 @@ const handleAminSignup = async (event) => {
     } else {
       const result = await supabase.auth.signUp({
         email, password,
-        options: { emailRedirectTo: "https://naitiksingh7512-csk.github.io/MyAmin.com-/", data: { full_name: name, phone, account_type: "amin" } }
+        options: { emailRedirectTo: "https://www.myamin.in/", data: { full_name: name, phone, account_type: "amin" } }
       });
       if (result.error) throw result.error;
       data = result.data;
@@ -521,7 +521,7 @@ const addGoogleLoginButtons = () => {
         if (admin) sessionStorage.setItem("myamin_admin_google_pending", "1");
         const { error } = await supabase.auth.signInWithOAuth({
           provider: "google",
-          options: { redirectTo: "https://naitiksingh7512-csk.github.io/MyAmin.com-/", queryParams: { prompt: "select_account" } }
+          options: { redirectTo: "https://www.myamin.in/", queryParams: { prompt: "select_account" } }
         });
         if (error) throw error;
       } catch (e) {
