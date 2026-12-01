@@ -466,9 +466,8 @@ const initializeAdminQrPasskeyGate = () => {
   };
 
   button.addEventListener("click", verifyOwnerPasskey);
-  // Try to show the device Passkey prompt immediately after the QR landing page opens.
-  // If the browser requires a user gesture or the user cancels, the visible button is the fallback.
-  window.setTimeout(() => { verifyOwnerPasskey(); }, 250);
+  // WebAuthn must be started from the user's explicit tap; never auto-trigger it on page load.
+  if (status) status.textContent = "ऊपर दिए गए बटन को दबाकर Owner Passkey verification शुरू करें।";
 };
 
 const handleAdminLogin = async (event) => {
