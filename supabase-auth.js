@@ -125,6 +125,43 @@ const renderPasskeyControls = (session) => {
   });
   panel.appendChild(button);
 };
+const renderOwnerProfilePasskeyEnrollment = async (session) => {
+  const panel = $("ownerPasskeyEnrollment");
+  const button = $("addOwnerTouchIdPasskey");
+  const message = $("ownerPasskeyEnrollmentMessage");
+  if (!panel || !button) return;
+  panel.hidden = true;
+  if (!session?.user || session.user.id !== OWNER_ADMIN_USER_ID || session.user.app_metadata?.role !== "admin") return;
+  try {
+    const { data: membership, error } = await supabase.from("admin_team_members")
+      .select("role,status").eq("user_id", OWNER_ADMIN_USER_ID).maybeSingle();
+    if (error) throw error;
+    if (membership?.role !== "admin" || membership?.status !== "active") return;
+    panel.hidden = false;
+    if (button.dataset.bound === "true") return;
+    button.dataset.bound = "true";
+    button.addEventListener("click", async () => {
+      button.disabled = true;
+      if (message) message.textContent = "इस iPad पर Touch ID / Passkey registration शुरू हो रही है…";
+      try {
+        if (typeof supabase.auth.registerPasskey !== "function") {
+          throw new Error("Passkey registration इस browser session में उपलब्ध नहीं है।");
+        }
+        const { error: registrationError } = await supabase.auth.registerPasskey();
+        if (registrationError) throw registrationError;
+        if (message) message.textContent = "Touch ID / Passkey सफलतापूर्वक जुड़ गई। सुरक्षा सेटअप पूरा हुआ।";
+        button.hidden = true;
+      } catch (error) {
+        if (message) message.textContent = "Passkey नहीं जुड़ पाई: " + (error?.message || "कृपया फिर कोशिश करें।");
+        button.disabled = false;
+      }
+    });
+  } catch (error) {
+    console.warn("Owner profile passkey enrollment check:", error?.message || error);
+    panel.hidden = true;
+  }
+};
+
 const showAuthState = async (session) => {
   const box = $("authStatus");
   hideAuthStatus();
@@ -225,6 +262,7 @@ const showAuthState = async (session) => {
   if (typeof window.refreshCustomerMenuProfile === "function") window.refreshCustomerMenuProfile();
   if (typeof window.updateBookingUser === "function") window.updateBookingUser();
   renderPasskeyControls(session);
+  renderOwnerProfilePasskeyEnrollment(session);
 };
 const ensureCustomerFields = () => {
   const form = $("loginForm");
