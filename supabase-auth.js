@@ -316,6 +316,11 @@ const ensureAminFields = () => {
 };
 const customerAuthEmail = async (username) => {
   const key = username.normalize("NFKC").trim().toLocaleLowerCase("en-US");
+  // Preserve the Owner account login while restoring its original public ID label.
+  // Both the previous login handle and the restored display ID resolve to the same existing auth account.
+  if (key === "naitiksingh@7512-csk" || key.replace(/\s+/g, "") === "naitiksingh7512/csk") {
+    return "323479828b1ded47f825e4ad9248e371a2024291abd4c2e3960488a46c5de425@login.myamin.invalid";
+  }
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(key));
   const tag = Array.from(new Uint8Array(digest)).map(x => x.toString(16).padStart(2, "0")).join("");
   return tag + "@login.myamin.invalid";
