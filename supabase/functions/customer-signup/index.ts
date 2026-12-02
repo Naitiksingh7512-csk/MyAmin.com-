@@ -2,19 +2,26 @@ import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.105.0";
 
 const allowedOrigin = "https://naitiksingh7512-csk.github.io";
-const cors = {
-  "Access-Control-Allow-Origin": allowedOrigin,
+const ALLOWED_ORIGINS = new Set([
+  "https://myamin.in",
+  "https://www.myamin.in",
+  "https://naitiksingh7512-csk.github.io",
+]);
+const corsFor = (origin: string | null) => ({
+  ...(origin && ALLOWED_ORIGINS.has(origin) ? { "Access-Control-Allow-Origin": origin } : {}),
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
   "Vary": "Origin",
-};
-const reply = (body: unknown, status = 200) =>
-  new Response(JSON.stringify(body), { status, headers: { ...cors, "Content-Type": "application/json" } });
+});
 
 Deno.serve(async (req: Request) => {
+  const origin = req.headers.get("origin");
+  const cors = corsFor(origin);
+  const reply = (data: unknown, status = 200) =>
+    new Response(JSON.stringify(data), { status, headers: { ...cors, "Content-Type": "application/json" } });
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (req.method !== "POST") return reply({ error: "Method not allowed" }, 405);
-  if (req.headers.get("origin") !== allowedOrigin) return reply({ error: "Origin not allowed" }, 403);
+  if (!ALLOWED_ORIGINS.has(origin || "")) return reply({ error: "Origin not allowed" }, 403);
 
   let body: Record<string, unknown>;
   try { body = await req.json(); } catch { return reply({ error: "Invalid request" }, 400); }
