@@ -2,27 +2,23 @@ import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
 
 const OWNER_ID = "24dd2630-4624-46ee-8c54-37b9dc8fcd64";
-const cors = {
-  "Access-Control-Allow-Origin": "https://naitiksingh7512-csk.github.io",
+const ALLOWED_ORIGINS = new Set([
+  "https://myamin.in",
+  "https://www.myamin.in",
+  "https://naitiksingh7512-csk.github.io",
+]);
+const corsFor = (origin: string | null) => ({
+  ...(origin && ALLOWED_ORIGINS.has(origin) ? { "Access-Control-Allow-Origin": origin } : {}),
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
   "Vary": "Origin",
-};
-const reply = (data: unknown, status = 200) =>
-  new Response(JSON.stringify(data), { status, headers: { ...cors, "Content-Type": "application/json" } });
-
-const TABLES = [
-  "admin_announcements","admin_audit_logs","admin_settings","admin_team_members",
-  "ai_conversations","ai_messages","ai_usage_daily","amin_favorites","amin_payment_requests",
-  "amin_profiles","amin_reviews","booking_call_signals","booking_calls","booking_messages",
-  "bookings","customer_signup_attempts","notifications","payment_records","service_categories",
-  "support_ticket_messages","support_tickets","team_attendance","team_member_tasks","user_addresses","user_profiles"
-];
-const BOOKING_STATES = new Set(["pending","confirmed","in_progress","completed","cancelled"]);
-const PAYMENT_REQUEST_STATES = new Set(["requested","submitted","verified","rejected"]);
-const AMIN_APPROVAL_STATES = new Set(["pending","approved","rejected","blocked"]);
+});
 
 Deno.serve(async (req: Request) => {
+  const origin = req.headers.get("origin");
+  const cors = corsFor(origin);
+  const reply = (data: unknown, status = 200) =>
+    new Response(JSON.stringify(data), { status, headers: { ...cors, "Content-Type": "application/json" } });
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (req.method !== "POST") return reply({ error: "Method not allowed" }, 405);
   const jwt = (req.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
