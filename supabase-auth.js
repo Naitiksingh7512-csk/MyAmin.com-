@@ -6,6 +6,15 @@ const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
   auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, experimental: { passkey: true } }
 });
 window.myAminSupabase = supabase;
+const syncOwnerTeleportShortcut = (user) => {
+  const button = document.getElementById("ownerTeleportMenuButton");
+  if (!button) return;
+  const owner = user?.id === "24dd2630-4624-46ee-8c54-37b9dc8fcd64" && user.app_metadata?.role === "admin";
+  button.hidden = !owner;
+  button.style.display = owner ? "flex" : "none";
+};
+supabase.auth.onAuthStateChange((_event, session) => syncOwnerTeleportShortcut(session?.user || null));
+supabase.auth.getSession().then(({ data }) => syncOwnerTeleportShortcut(data?.session?.user || null));
 
 const $ = (id) => document.getElementById(id);
 // Keep internal authentication status out of the public page UI.
