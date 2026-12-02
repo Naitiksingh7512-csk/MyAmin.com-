@@ -107,7 +107,7 @@ const renderPasskeyControls = (session) => {
   button.type = "button";
   button.id = "registerAdminPasskey";
   button.className = "btn btn-outline";
-  button.textContent = "Enable Touch ID / Passkey for this Admin account";
+  button.textContent = "Register New Touch ID / Passkey for MyAmin.in";
   button.addEventListener("click", async () => {
     button.disabled = true;
     try {
@@ -486,15 +486,17 @@ const handleAdminLogin = async (event) => {
   if(!trustedRole||member?.role!=="admin"||member?.status!=="active"){await supabase.auth.signOut();throw new Error("यह account Admin के रूप में verified नहीं है।");}
   const { data: savedPasskeys, error: passkeyListError } = await supabase.auth.passkey.list();
   if (passkeyListError) throw passkeyListError;
-  if (!savedPasskeys?.length) {
-    if (message) { message.textContent = "Password verified. अब इसी account के लिए Touch ID / Passkey register करें।"; message.style.display = "block"; message.style.color = ""; }
-    if (verified) verified.hidden = false;
-    renderPasskeyControls(data.session);
-    return;
-  }
-  if (message) { message.textContent = "Password verified. अब नीचे दिए गए बटन को दबाकर Touch ID / Passkey की पुष्टि करें।"; message.style.display = "block"; message.style.color = ""; }
   if (verified) verified.hidden = false;
-  renderPasskeyVerifyControl(data.session, user.id);
+  // Keep enrollment available even when an older passkey exists. Passkeys are
+  // bound to their original RP ID; the previous GitHub Pages credential cannot
+  // authenticate the new myamin.in origin after the custom-domain migration.
+  renderPasskeyControls(data.session);
+  if (savedPasskeys?.length) {
+    if (message) { message.textContent = "Password verified. एक पुरानी Passkey भी registered है, लेकिन domain बदलने के बाद वह myamin.in पर काम नहीं कर सकती। पहले नीचे Register New Passkey दबाकर इस domain के लिए नई Touch ID / Passkey जोड़ें; पुरानी Passkey सुरक्षित रहेगी।"; message.style.display = "block"; message.style.color = ""; }
+    renderPasskeyVerifyControl(data.session, user.id);
+  } else {
+    if (message) { message.textContent = "Password verified. अब इसी myamin.in domain के लिए Touch ID / Passkey register करें।"; message.style.display = "block"; message.style.color = ""; }
+  }
  }catch(e){if(message){message.textContent=e.message||"Admin login असफल हुआ।";message.style.display="block";message.style.color="#a12626";}}
  finally{if(button)button.disabled=false;}
 };
