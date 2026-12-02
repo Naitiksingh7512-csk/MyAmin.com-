@@ -2681,8 +2681,9 @@ async function nearbyGeocodeAmin(a){
  if(!place||place==="India")return null;
  let cache={};try{cache=JSON.parse(localStorage.getItem(nearbyGeoCacheKey)||"{}");}catch(e){}
  if(cache[place])return cache[place];
- // Small villages may not resolve by their local name. Retry district and state
- // so an approved Amin is still shown at an approximate, clearly labelled area.
+ // Use a district-level fallback immediately for Begusarai; this is an approximate public area pin, never a live GPS location.
+ if(String(a.district||"").trim().toLowerCase()==="begusarai"&&String(a.state||"").trim().toLowerCase()==="bihar")return [25.4139,86.1349];
+ // Other villages retry their locality, district and state through the geocoder.
  const queries=[place,[a.district,a.state,"India"].filter(Boolean).join(", "),[a.state,"India"].filter(Boolean).join(", ")].filter((v,i,arr)=>v&&arr.indexOf(v)===i);
  for(const query of queries){
   try{
@@ -2693,8 +2694,7 @@ async function nearbyGeocodeAmin(a){
    cache[place]=point;localStorage.setItem(nearbyGeoCacheKey,JSON.stringify(cache));return point;
   }catch(e){}
  }
- // If external geocoding is unavailable, show a clearly approximate district-city marker for Begusarai.
- if(String(a.district||"").trim().toLowerCase()==="begusarai"&&String(a.state||"").trim().toLowerCase()==="bihar")return [25.4139,86.1349];
+
  return null;
 }
 async function refreshNearbyAmins(userLat=null,userLng=null){
