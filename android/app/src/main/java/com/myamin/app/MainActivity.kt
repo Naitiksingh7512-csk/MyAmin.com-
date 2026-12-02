@@ -57,7 +57,7 @@ class MainActivity : ComponentActivity() {
         webView.webViewClient = object : WebViewClient() {
             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
                 val uri = request.url
-                return if (uri.scheme == "https" && (uri.host == "naitiksingh7512-csk.github.io" || uri.host == "myamin.com" || uri.host == "www.myamin.com")) {
+                return if (uri.scheme == "https" && (uri.host == "myamin.in" || uri.host == "www.myamin.in")) {
                     false
                 } else if (uri.scheme == "https" || uri.scheme == "tel" || uri.scheme == "mailto" || uri.scheme == "upi") {
                     startActivity(Intent(Intent.ACTION_VIEW, uri)); true
@@ -73,7 +73,7 @@ class MainActivity : ComponentActivity() {
                 return true
             }
             override fun onGeolocationPermissionsShowPrompt(origin: String, callback: GeolocationPermissions.Callback) {
-                val allowed = origin.startsWith("https://naitiksingh7512-csk.github.io") || origin == "https://myamin.com"
+                val allowed = origin == "https://myamin.in" || origin == "https://www.myamin.in"
                 callback.invoke(origin, allowed, false)
             }
             override fun onPermissionRequest(request: PermissionRequest) {
@@ -95,7 +95,7 @@ class MainActivity : ComponentActivity() {
                 Toast.makeText(this, "Download started", Toast.LENGTH_SHORT).show()
             } catch (_: Exception) { Toast.makeText(this, "Download could not start", Toast.LENGTH_LONG).show() }
         }
-        if (savedInstanceState == null) webView.loadUrl("https://naitiksingh7512-csk.github.io/MyAmin.com-/")
+        if (savedInstanceState == null) webView.loadUrl("https://www.myamin.in/")
         else webView.restoreState(savedInstanceState)
     }
 
