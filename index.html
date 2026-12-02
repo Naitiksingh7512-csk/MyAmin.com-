@@ -1334,6 +1334,7 @@ header{
     <div class="drawer-group" data-en="Account" data-hi="अकाउंट">Account</div>
     <section class="account-menu-card" id="aminMenuProfile" style="display:none"><div class="account-avatar"><img id="aminMenuAvatar" alt="" hidden><span id="aminMenuAvatarFallback">👤</span></div><strong id="aminMenuProfileName">My Profile</strong><small id="aminMenuProfileId"></small><button type="button" class="account-open-btn" id="openAminAccount">Account / खाता खोलें</button></section>
     <section class="account-menu-card customer-menu-card" id="customerMenuProfile" style="display:none"><div class="account-avatar"><img id="customerMenuAvatar" alt="Customer profile photo" hidden><span id="customerMenuAvatarFallback">👤</span></div><strong id="customerMenuProfileName">Customer Account</strong><small id="customerMenuProfileEmail"></small><button type="button" class="account-open-btn" id="openCustomerAccount">My Profile / मेरी प्रोफ़ाइल खोलें</button></section>
+    <button class="menu-link" id="ownerTeleportMenuButton" type="button" hidden><span>🛡️</span><span>Teleport to Administration</span></button>
     <button class="menu-link" data-action="logout"><span>↪</span><span data-en="Logout" data-hi="लॉगआउट">Logout</span></button>
     <a class="menu-link" href="./apk/"><span>⬇️</span><span data-en="Download APK App" data-hi="APK ऐप डाउनलोड करें">Download APK App</span></a>
     <p style="font-size:11px;color:#859189;line-height:1.6;padding:10px">
@@ -1489,6 +1490,27 @@ document.querySelectorAll("[data-action='logout']").forEach(button=>{
 function refreshAminMenuProfile(){const a=read(DB.aminProfile,null),b=$("aminMenuProfile");if(!b)return;b.style.display=a?"flex":"none";if(a){$("aminMenuProfileName").textContent=a.name;$("aminMenuProfileId").textContent=a.profileId;$("aminMenuAvatar").src=a.photo||"";$("aminMenuAvatar").hidden=!a.photo;$("aminMenuAvatarFallback").hidden=!!a.photo;}}
 function refreshCustomerMenuProfile(){const u=read(DB.user,null),b=$("customerMenuProfile");if(!b)return;b.style.display=u?"flex":"none";if(u){const name=u.name||u.full_name||u.username||u.email||"Customer";$("customerMenuProfileName").textContent=name;$("customerMenuProfileEmail").textContent=u.role==="owner_admin"?"Owner · Admin":(u.username?"Username: "+u.username:"Customer account");const img=$("customerMenuAvatar"),fallback=$("customerMenuAvatarFallback"),photo=u.photo||u.photo_url||u.avatar_url||"";if(img){img.onload=()=>{img.hidden=false;if(fallback)fallback.hidden=true;};img.onerror=()=>{img.hidden=true;if(fallback)fallback.hidden=false;};img.hidden=!photo;if(photo)img.src=photo;else img.removeAttribute("src");}if(fallback)fallback.hidden=!photo;}}
 refreshCustomerMenuProfile();
+(async()=>{
+ const button=$("ownerTeleportMenuButton"),client=window.myAminSupabase;
+ if(!button||!client?.auth)return;
+ try{const {data:{user},error}=await client.auth.getUser();if(error)throw error;const owner=user?.id==="24dd2630-4624-46ee-8c54-37b9dc8fcd64"&&user.app_metadata?.role==="admin";button.hidden=!owner;button.style.display=owner?"flex":"none";}catch(e){button.hidden=true;}
+})();
+$("ownerTeleportMenuButton")?.addEventListener("click",async()=>{
+ const button=$("ownerTeleportMenuButton"),client=window.myAminSupabase,ownerId="24dd2630-4624-46ee-8c54-37b9dc8fcd64";
+ try{
+  if(!client?.auth)throw new Error("Secure sign-in is not ready. Reload the website.");
+  button.disabled=true;
+  const {data,error}=await client.auth.signInWithPasskey();if(error)throw error;
+  const user=data?.user||data?.session?.user;
+  if(user?.id!==ownerId||user.app_metadata?.role!=="admin"){await client.auth.signOut();throw new Error("Owner Admin passkey was not verified.");}
+  const {data:member,error:memberError}=await client.from("admin_team_members").select("role,status").eq("user_id",ownerId).maybeSingle();
+  if(memberError)throw memberError;
+  if(member?.role!=="admin"||member?.status!=="active")throw new Error("Owner Admin membership is not active.");
+  sessionStorage.setItem("myamin_admin_passkey_verified",ownerId+":"+Date.now());
+  location.href="ma-control-9f2c7a61b4e8.html";
+ }catch(error){toast("Touch ID / Passkey verification failed. "+(error.message||"Try again."));}
+ finally{button.disabled=false;}
+});
 async function openCustomerAccount(){
  const client=window.myAminSupabase;
  closeMenu();
