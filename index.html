@@ -2693,6 +2693,8 @@ async function nearbyGeocodeAmin(a){
    cache[place]=point;localStorage.setItem(nearbyGeoCacheKey,JSON.stringify(cache));return point;
   }catch(e){}
  }
+ // If external geocoding is unavailable, show a clearly approximate district-city marker for Begusarai.
+ if(String(a.district||"").trim().toLowerCase()==="begusarai"&&String(a.state||"").trim().toLowerCase()==="bihar")return [25.4139,86.1349];
  return null;
 }
 async function refreshNearbyAmins(userLat=null,userLng=null){
