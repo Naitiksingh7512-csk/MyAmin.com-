@@ -2661,7 +2661,7 @@ window.addEventListener("pagehide",stopNearbyLocation);
 function startNearbyMap(){
  if(!window.isSecureContext){nearbySetStatus("GPS needs HTTPS. Open https://www.myamin.in in Safari.");return;}
  if(!initNearbyMap())return;
- if(!navigator.geolocation){nearbySetStatus("This browser does not support GPS location.");return;}
+ if(!navigator.geolocation){nearbySetStatus("This browser does not support GPS location. Showing approved Amin areas without your live location.");refreshNearbyAmins();return;}
  nearbySetStatus("Requesting your device GPS… If Safari asks, tap Allow. On iPad, check Settings → Privacy & Security → Location Services → Safari Websites.");
  navigator.geolocation.getCurrentPosition(pos=>{
   const lat=pos.coords.latitude,lng=pos.coords.longitude;
@@ -2673,7 +2673,7 @@ function startNearbyMap(){
   if(nearbyWatchId===null&&navigator.geolocation.watchPosition){
    nearbyWatchId=navigator.geolocation.watchPosition(p=>{if(nearbyCustomerMarker)nearbyCustomerMarker.setLatLng([p.coords.latitude,p.coords.longitude]);},()=>{}, {enableHighAccuracy:true,maximumAge:10000,timeout:20000});
   }
- },err=>{const msg=err.code===1?"Safari location permission is blocked. In iPad Settings → Privacy & Security → Location Services, enable Location Services and allow Safari Websites; then reload.":err.code===2?"Device location is unavailable. Turn on Location Services, check Wi‑Fi/cellular and try outdoors.": "GPS timed out. Keep Safari open, allow location access, and tap Use my live location again.";nearbySetStatus(msg);},{enableHighAccuracy:true,timeout:30000,maximumAge:0});
+ },err=>{const msg=err.code===1?"Safari location permission is blocked. In iPad Settings → Privacy & Security → Location Services, enable Location Services and allow Safari Websites; then reload.":err.code===2?"Device location is unavailable. Turn on Location Services, check Wi‑Fi/cellular and try outdoors.": "GPS timed out. Keep Safari open, allow location access, and tap Use my live location again.";nearbySetStatus(msg+" Showing approved Amin areas without your live location.");refreshNearbyAmins();},{enableHighAccuracy:true,timeout:30000,maximumAge:0});
 }
 async function nearbyGeocodeAmin(a){
  if(a.latitude!==null&&a.latitude!==undefined&&a.longitude!==null&&a.longitude!==undefined&&Number.isFinite(Number(a.latitude))&&Number.isFinite(Number(a.longitude)))return [Number(a.latitude),Number(a.longitude)];
