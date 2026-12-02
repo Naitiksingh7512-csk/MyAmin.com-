@@ -532,7 +532,7 @@ const handleAdminLogin = async (event) => {
   const email=await customerAuthEmail(username);
   const {data,error}=await supabase.auth.signInWithPassword({email,password});if(error)throw error;
   const user=data.user;
-  if(user?.id!==OWNER_ADMIN_USER_ID){await supabase.auth.signOut();throw new Error("यह Admin verification केवल Owner account Naitiksingh@7512-csk के लिए उपलब्ध है।");}
+  if(user?.id!==OWNER_ADMIN_USER_ID){await supabase.auth.signOut();throw new Error("यह Admin verification केवल Owner account Naitik Singh7512/CSK के लिए उपलब्ध है।");}
   const trustedRole=user?.app_metadata?.role==="admin";
   const {data:member,error:memberError}=await supabase.from("admin_team_members").select("role,status").eq("user_id",user.id).maybeSingle();if(memberError)throw memberError;
   if(!trustedRole||member?.role!=="admin"||member?.status!=="active"){await supabase.auth.signOut();throw new Error("यह account Admin के रूप में verified नहीं है।");}
@@ -560,7 +560,7 @@ const verifyAdminOAuthSession = async (session) => {
     const user = session?.user || await currentUser();
     if (user?.id !== OWNER_ADMIN_USER_ID) {
       await supabase.auth.signOut();
-      throw new Error("Admin verification is restricted to the Owner account Naitiksingh@7512-csk.");
+      throw new Error("Admin verification is restricted to the Owner account Naitik Singh7512/CSK.");
     }
     const { data: membership, error } = await supabase.from("admin_team_members")
       .select("role,status").eq("user_id", user.id).maybeSingle();
