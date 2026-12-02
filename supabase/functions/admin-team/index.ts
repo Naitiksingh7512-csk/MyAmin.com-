@@ -1,16 +1,23 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
 
-const cors = {
-  "Access-Control-Allow-Origin": "https://naitiksingh7512-csk.github.io",
+const ALLOWED_ORIGINS = new Set([
+  "https://myamin.in",
+  "https://www.myamin.in",
+  "https://naitiksingh7512-csk.github.io",
+]);
+const corsFor = (origin: string | null) => ({
+  ...(origin && ALLOWED_ORIGINS.has(origin) ? { "Access-Control-Allow-Origin": origin } : {}),
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
   "Vary": "Origin",
-};
-const reply = (data: unknown, status = 200) =>
-  new Response(JSON.stringify(data), { status, headers: { ...cors, "Content-Type": "application/json" } });
+});
 
 Deno.serve(async (req: Request) => {
+  const origin = req.headers.get("origin");
+  const cors = corsFor(origin);
+  const reply = (data: unknown, status = 200) =>
+    new Response(JSON.stringify(data), { status, headers: { ...cors, "Content-Type": "application/json" } });
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (req.method !== "POST") return reply({ error: "Method not allowed" }, 405);
   const jwt = (req.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
@@ -164,7 +171,7 @@ Deno.serve(async (req: Request) => {
       actor_user_id: caller.id, action: "team_member_card_rotated", target_type: "auth_user",
       target_id: userId, metadata: {}
     });
-    return reply({ success: true, card_url: "https://naitiksingh7512-csk.github.io/MyAmin.com-/team-portal.html?card=" + encodeURIComponent(token) });
+    return reply({ success: true, card_url: "https://www.myamin.in/team-portal.html?card=" + encodeURIComponent(token) });
   }
 
   if (action === "create_member") {
@@ -216,7 +223,7 @@ Deno.serve(async (req: Request) => {
     });
     return reply({
       success: true, member: { id: created.user.id, name, email, role },
-      card_url: "https://naitiksingh7512-csk.github.io/MyAmin.com-/team-portal.html?card=" + encodeURIComponent(token),
+      card_url: "https://www.myamin.in/team-portal.html?card=" + encodeURIComponent(token),
       card_token: token
     }, 201);
   }
