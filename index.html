@@ -1419,7 +1419,7 @@ function go(id) {
   panel.classList.add("active");
   panel.scrollIntoView({behavior:"smooth",block:"start"});
   if(id==="find") loadAmins();
-  if(id==="nearby"){setTimeout(()=>{if(initNearbyMap())refreshNearbyAmins(nearbyCustomerMarker?.getLatLng?.().lat??null,nearbyCustomerMarker?.getLatLng?.().lng??null);},220);}
+  if(id==="nearby"){if(!window.__myaminNearbyAminRefreshTimer){window.__myaminNearbyAminRefreshTimer=setInterval(()=>{if(document.getElementById("nearby")?.classList.contains("active")){const p=nearbyCustomerMarker?.getLatLng?.();refreshNearbyAmins(p?.lat??null,p?.lng??null);}},15000);}setTimeout(()=>{if(initNearbyMap())refreshNearbyAmins(nearbyCustomerMarker?.getLatLng?.().lat??null,nearbyCustomerMarker?.getLatLng?.().lng??null);},220);}
   if(id==="booking") refreshBookings();
   if(id==="portals") renderPortals();
   if(id==="calculator") calculate();
@@ -1499,7 +1499,7 @@ async function openCustomerAccount(){
  if($("customerAccountNameInput"))$("customerAccountNameInput").value=cachedProfile.name||cachedProfile.full_name||"";
  if($("customerAccountPhoneInput"))$("customerAccountPhoneInput").value=cachedProfile.phone||"";
  if($("customerAccountDistrictInput"))$("customerAccountDistrictInput").value=cachedProfile.district||"";
- if($("customerAccountUsername"))$("customerAccountUsername").value=cachedProfile.role==="owner_admin"?"Naitik Singh 7512/CSK":(cachedProfile.username||"");
+ if($("customerAccountUsername"))$("customerAccountUsername").value=cachedProfile.role==="owner_admin"?"Naitik Singh7512/CSK":(cachedProfile.username||"");
  const cachedAvatar=$("customerAccountAvatar"),cachedFallback=$("customerAccountAvatarFallback");
  if(cachedAvatar){
    cachedAvatar.onload=()=>{cachedAvatar.hidden=false;if(cachedFallback)cachedFallback.hidden=true;};
@@ -1532,7 +1532,7 @@ async function openCustomerAccount(){
   $("customerAccountNameInput").value=name;
   $("customerAccountPhoneInput").value=phone;
   $("customerAccountDistrictInput").value=district;
-  $("customerAccountUsername").value=isAdmin?"Naitik Singh 7512/CSK":username;
+  $("customerAccountUsername").value=isAdmin?"Naitik Singh7512/CSK":username;
   const img=$("customerAccountAvatar"),fallback=$("customerAccountAvatarFallback");
   if(img){img.onload=()=>{img.hidden=false;if(fallback)fallback.hidden=true;};img.onerror=()=>{img.hidden=true;if(fallback)fallback.hidden=false;};img.src=photo||"";img.hidden=!photo;}
   if(fallback)fallback.hidden=!!photo;
