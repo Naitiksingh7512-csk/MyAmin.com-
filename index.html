@@ -2675,8 +2675,8 @@ function loadNearbyMapLibrary(){
 function renderNearbyFallbackMap(lat=null,lng=null){
  const el=$("nearbyMap");if(!el)return;
  if(nearbyMapInstance){try{nearbyMapInstance.remove();}catch(e){}nearbyMapInstance=null;nearbyAminMarkers=[];}
- const centerLat=Number.isFinite(Number(lat))?Number(lat):25.4139;
- const centerLng=Number.isFinite(Number(lng))?Number(lng):86.1349;
+ const centerLat=lat!==null&&lat!==undefined&&lat!==""&&Number.isFinite(Number(lat))?Number(lat):25.4139;
+ const centerLng=lng!==null&&lng!==undefined&&lng!==""&&Number.isFinite(Number(lng))?Number(lng):86.1349;
  const delta=0.18;
  const west=(centerLng-delta).toFixed(5),east=(centerLng+delta).toFixed(5),south=(centerLat-delta).toFixed(5),north=(centerLat+delta).toFixed(5);
  const marker="&marker="+centerLat.toFixed(6)+"%2C"+centerLng.toFixed(6);
