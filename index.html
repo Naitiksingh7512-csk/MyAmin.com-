@@ -2342,6 +2342,9 @@ function searchAmins() {
  if(ranked.length){renderAmins(ranked.map(x=>x.a),"Showing the closest matching Amin profiles for “"+query+"”.");return;}
  renderAmins(available,"No close match for “"+query+"”. Showing all other approved Amin profiles below.");
 }
+$("aminSearch").addEventListener("input",searchAmins);
+$("aminState").addEventListener("change",searchAmins);
+
 async function loadAmins() {
  try{
   const client=window.myAminSupabase;if(!client){renderAmins([]);return;}
