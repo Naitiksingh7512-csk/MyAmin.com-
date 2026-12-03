@@ -15,7 +15,6 @@ const AMIN_APPROVAL_STATES = new Set(["pending","approved","rejected","blocked"]
 const ALLOWED_ORIGINS = new Set([
   "https://myamin.in",
   "https://www.myamin.in",
-  "https://naitiksingh7512-csk.github.io",
 ]);
 const corsFor = (origin: string | null) => ({
   ...(origin && ALLOWED_ORIGINS.has(origin) ? { "Access-Control-Allow-Origin": origin } : {}),
