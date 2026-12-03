@@ -2672,6 +2672,20 @@ function loadNearbyMapLibrary(){
   .catch(()=>false);
  return window.__myaminLeafletLoadPromise;
 }
+function renderNearbyFallbackMap(lat=null,lng=null){
+ const el=$("nearbyMap");if(!el)return;
+ const centerLat=Number.isFinite(Number(lat))?Number(lat):25.4139;
+ const centerLng=Number.isFinite(Number(lng))?Number(lng):86.1349;
+ const delta=0.18;
+ const west=(centerLng-delta).toFixed(5),east=(centerLng+delta).toFixed(5),south=(centerLat-delta).toFixed(5),north=(centerLat+delta).toFixed(5);
+ const marker="&marker="+centerLat.toFixed(6)+"%2C"+centerLng.toFixed(6);
+ const src="https://www.openstreetmap.org/export/embed.html?bbox="+west+"%2C"+south+"%2C"+east+"%2C"+north+"&layer=mapnik"+marker;
+ if(el.dataset.mapFallbackSrc!==src){
+  el.innerHTML='<iframe title="MyAmin interactive location map" src="'+src+'" loading="eager" referrerpolicy="no-referrer-when-downgrade" allowfullscreen style="display:block;width:100%;height:100%;min-height:330px;border:0;border-radius:18px;background:#e8efe9"></iframe>';
+  el.dataset.mapFallbackSrc=src;
+ }
+ window.__myaminMapFallbackActive=true;
+}
 function initNearbyMap(){
  const mapElement=$("nearbyMap");
  if(!mapElement){nearbySetStatus("Map container is missing. Reload MyAmin.in and try again.");return false;}
@@ -2680,19 +2694,23 @@ function initNearbyMap(){
   if(!window.__myaminLeafletLoadPromise)window.__myaminLeafletLoadPromise=loadNearbyMapLibrary();
   window.__myaminLeafletLoadPromise.then(ok=>{
    window.__myaminLeafletLoadPromise=null;
-   if(!ok){nearbySetStatus("Map engine could not load from the available CDNs. Check internet access and tap Refresh.");return;}
+   if(!ok){
+    const point=nearbyCustomerMarker?.getLatLng?.();
+    renderNearbyFallbackMap(point?.lat??null,point?.lng??null);
+    nearbySetStatus("Interactive map backup is active. Live GPS and Amin directory remain available.");
+    if($("nearby")?.classList.contains("active"))refreshNearbyAmins(point?.lat??null,point?.lng??null);
+    return;
+   }
    if($("nearby")?.classList.contains("active")){
-    if(window.__myaminMapStartRequested){startNearbyMap();}
-    else{
-     initNearbyMap();
-     const point=nearbyCustomerMarker?.getLatLng?.();
-     refreshNearbyAmins(point?.lat??null,point?.lng??null);
-    }
+    initNearbyMap();
+    const point=nearbyCustomerMarker?.getLatLng?.();
+    refreshNearbyAmins(point?.lat??null,point?.lng??null);
    }
   });
   return false;
  }
  if(!nearbyMapInstance){
+  if(window.__myaminMapFallbackActive){mapElement.innerHTML="";delete mapElement.dataset.mapFallbackSrc;window.__myaminMapFallbackActive=false;}
   nearbyMapInstance=L.map(mapElement,{preferCanvas:true,zoomControl:true,scrollWheelZoom:false}).setView([25.4139,86.1349],9);
   let primaryLoaded=false,osmAdded=false,thirdAdded=false;
   const carto=L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png",{subdomains:"abcd",maxZoom:19,attribution:"&copy; OpenStreetMap &copy; CARTO",crossOrigin:true});
@@ -2702,9 +2720,10 @@ function initNearbyMap(){
   carto.on("tileload",()=>{primaryLoaded=true;});
   carto.on("tileerror",addOsmFallback);
   osm.on("tileerror",()=>{if(thirdAdded)return;thirdAdded=true;hot.addTo(nearbyMapInstance);});
-  hot.on("tileerror",()=>nearbySetStatus("Map is ready, but map tiles are blocked by the current network. Switch Wi‑Fi/mobile data and refresh."));
+  hot.on("tileerror",()=>{const p=nearbyCustomerMarker?.getLatLng?.();renderNearbyFallbackMap(p?.lat??null,p?.lng??null);nearbySetStatus("Map tiles are blocked on this network; the interactive backup map is active.");});
   carto.addTo(nearbyMapInstance);
   window.setTimeout(()=>{if(!primaryLoaded)addOsmFallback();},5000);
+  window.setTimeout(()=>{if(!primaryLoaded&&!osmAdded)addOsmFallback();if(!primaryLoaded&&!thirdAdded){thirdAdded=true;hot.addTo(nearbyMapInstance);}if(!primaryLoaded){const p=nearbyCustomerMarker?.getLatLng?.();renderNearbyFallbackMap(p?.lat??null,p?.lng??null);nearbySetStatus("Map tiles are taking too long; the backup map is active.");}},11000);
   nearbyMapInstance.on("load",()=>nearbyMapInstance.invalidateSize({pan:false}));
  }
  if(!nearbyMapResizeObserver&&"ResizeObserver" in window){
@@ -2722,16 +2741,18 @@ window.addEventListener("pagehide",stopNearbyLocation);
 function startNearbyMap(){
  window.__myaminMapStartRequested=true;
  if(!window.isSecureContext){nearbySetStatus("GPS needs HTTPS. Open https://www.myamin.in in Safari.");return;}
- if(!initNearbyMap())return;
- window.__myaminMapStartRequested=false;
+ const mapReady=initNearbyMap();
+ if(mapReady)window.__myaminMapStartRequested=false;
  if(!window.__myaminNearbyAminRefreshTimer){window.__myaminNearbyAminRefreshTimer=setInterval(()=>{if(document.getElementById("nearby")?.classList.contains("active")){const p=nearbyCustomerMarker?.getLatLng?.();refreshNearbyAmins(p?.lat??null,p?.lng??null);}},15000);}
  if(!navigator.geolocation){nearbySetStatus("This browser does not support GPS location. Showing approved Amin areas without your live location.");refreshNearbyAmins();return;}
  nearbySetStatus("Requesting your device GPS… If Safari asks, tap Allow. On iPad, check Settings → Privacy & Security → Location Services → Safari Websites.");
  navigator.geolocation.getCurrentPosition(pos=>{
   const lat=pos.coords.latitude,lng=pos.coords.longitude;
   if(nearbyCustomerMarker)nearbyMapInstance.removeLayer(nearbyCustomerMarker);
-  nearbyCustomerMarker=L.marker([lat,lng],{icon:nearbyCustomerIcon()}).addTo(nearbyMapInstance).bindPopup("<strong>Your live location</strong><br>Blue marker");
-  nearbyMapInstance.setView([lat,lng],13);
+  if(window.L&&nearbyMapInstance){
+   nearbyCustomerMarker=L.marker([lat,lng],{icon:nearbyCustomerIcon()}).addTo(nearbyMapInstance).bindPopup("<strong>Your live location</strong><br>Blue marker");
+   nearbyMapInstance.setView([lat,lng],13);
+  }else{renderNearbyFallbackMap(lat,lng);}
   nearbySetStatus("Your location is active (blue marker). Loading approved Amin profiles near you…");
   refreshNearbyAmins(lat,lng);
   if(nearbyWatchId===null&&navigator.geolocation.watchPosition){
@@ -2762,8 +2783,10 @@ async function nearbyGeocodeAmin(a){
  return null;
 }
 async function refreshNearbyAmins(userLat=null,userLng=null){
- if(!initNearbyMap())return;
- nearbyAminMarkers.forEach(m=>nearbyMapInstance.removeLayer(m));nearbyAminMarkers=[];
+ const mapReady=initNearbyMap();
+ if(!mapReady&&!window.__myaminMapFallbackActive)return;
+ if(window.L&&nearbyMapInstance){nearbyAminMarkers.forEach(m=>nearbyMapInstance.removeLayer(m));}
+ nearbyAminMarkers=[];
  const list=$("nearbyAminList"),client=window.myAminSupabase;
  if(list)list.innerHTML='<div class="nearby-card" role="status">Loading approved Amin profiles…</div>';
  try{
@@ -2783,8 +2806,11 @@ async function refreshNearbyAmins(userLat=null,userLng=null){
    const hasExactGps=!!a.locationSharedAt&&Date.now()-Date.parse(a.locationSharedAt)<90000&&a.latitude!==null&&a.latitude!==undefined&&a.longitude!==null&&a.longitude!==undefined&&Number.isFinite(Number(a.latitude))&&Number.isFinite(Number(a.longitude));
    const point=hasExactGps?[Number(a.latitude),Number(a.longitude)]:await nearbyGeocodeAmin(a);
    if(!point)continue;
-   const marker=L.marker(point,{icon:nearbyAminIcon()}).addTo(nearbyMapInstance).bindPopup("<strong>"+safe(a.name)+"</strong><br>"+safe([a.place,a.district,a.state].filter(Boolean).join(", "))+"<br><small>"+(hasExactGps?"Amin voluntarily shared GPS":"Approximate registered area")+"</small>");
-   nearbyAminMarkers.push(marker);found.push({a,point});
+   if(window.L&&nearbyMapInstance){
+    const marker=L.marker(point,{icon:nearbyAminIcon()}).addTo(nearbyMapInstance).bindPopup("<strong>"+safe(a.name)+"</strong><br>"+safe([a.place,a.district,a.state].filter(Boolean).join(", "))+"<br><small>"+(hasExactGps?"Amin voluntarily shared GPS":"Approximate registered area")+"</small>");
+    nearbyAminMarkers.push(marker);
+   }
+   found.push({a,point});
   }
   if(userLat!==null&&userLng!==null){found.forEach(x=>{const rad=v=>v*Math.PI/180,dl=rad(x.point[0]-userLat),dn=rad(x.point[1]-userLng),q=Math.sin(dl/2)**2+Math.cos(rad(userLat))*Math.cos(rad(x.point[0]))*Math.sin(dn/2)**2;x.distance=6371*2*Math.atan2(Math.sqrt(q),Math.sqrt(1-q));});found.sort((a,b)=>(a.distance??Infinity)-(b.distance??Infinity));}
   const ratingOrder=[...found].filter(x=>x.a.reviewCount>0).sort((a,b)=>b.a.rating-a.a.rating||b.a.reviewCount-a.a.reviewCount);
@@ -2793,7 +2819,8 @@ async function refreshNearbyAmins(userLat=null,userLng=null){
    const phone=String(x.a.phone||"").replace(/[^0-9+]/g,""),wa=String(x.a.whatsapp||x.a.phone||"").replace(/[^0-9]/g,"");
    return '<div class="nearby-card"><strong>'+safe(x.a.name)+'</strong><small>★ '+(x.a.reviewCount?x.a.rating+"/5 · "+x.a.reviewCount+" review(s)":"No ratings yet")+' · '+rank+'</small><small>'+safe([x.a.place,x.a.district,x.a.state].filter(Boolean).join(", "))+' · '+(Number.isFinite(x.distance)?x.distance.toFixed(1)+" km away":x.a.locationSharedAt?"GPS shared":"Approximate area")+'</small><br><small>'+(x.a.locationSharedAt?"GPS shared by Amin":"Registered area estimate")+'</small><div class="amin-action-row"><button class="btn btn-outline btn-small" type="button" onclick="openDirectoryAminProfile(\''+id+'\')">View profile</button><button class="btn btn-green btn-small" type="button" onclick="prefillBooking(\''+id+'\')">Book</button>'+(phone?'<a class="btn btn-outline btn-small" href="tel:'+phone+'">Call</a>':"")+(wa?'<a class="btn btn-outline btn-small" target="_blank" rel="noopener" href="https://wa.me/'+wa+'">WhatsApp</a>':"")+'</div></div>';
   }).join("")||'<div class="nearby-card"><strong>Could not locate Amin areas.</strong><small>Profiles need a recognizable village/city and district so the map can estimate their area.</small></div>';
-  if(userLat!==null&&userLng!==null&&found.length){const bounds=L.latLngBounds([[userLat,userLng],...found.map(x=>x.point)]);nearbyMapInstance.fitBounds(bounds.pad(.18),{maxZoom:13});}
+  if(window.L&&nearbyMapInstance&&userLat!==null&&userLng!==null&&found.length){const bounds=L.latLngBounds([[userLat,userLng],...found.map(x=>x.point)]);nearbyMapInstance.fitBounds(bounds.pad(.18),{maxZoom:13});}
+  if(!window.L){const p=userLat!==null&&userLng!==null?[userLat,userLng]:(found[0]?.point||null);renderNearbyFallbackMap(p?.[0]??null,p?.[1]??null);}
   nearbySetStatus("Showing "+found.length+" of "+records.length+" approved and active Amin profile(s). Red pins show GPS only when an Amin has shared it; otherwise they show an approximate registered area.");
  }catch(error){
   if(list)list.innerHTML='<div class="nearby-card"><strong>Nearby Amin list could not load.</strong><small>'+safe(error.message||"Please check your connection and try again.")+'</small></div>';
