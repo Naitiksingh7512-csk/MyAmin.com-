@@ -4,7 +4,6 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.105.0";
 const ALLOWED_ORIGINS = new Set([
   "https://myamin.in",
   "https://www.myamin.in",
-  "https://naitiksingh7512-csk.github.io",
 ]);
 const corsFor = (origin: string | null) => ({
   ...(origin && ALLOWED_ORIGINS.has(origin) ? { "Access-Control-Allow-Origin": origin } : {}),
