@@ -2301,6 +2301,13 @@ $("aminForm").addEventListener("submit",e=>{
 
 /* Amin search/list */
 let publicAminsCache=[];
+async function waitForMyAminSupabase(maxWaitMs=10000){
+ const started=Date.now();
+ while(!window.myAminSupabase&&Date.now()-started<maxWaitMs){
+  await new Promise(resolve=>setTimeout(resolve,120));
+ }
+ return window.myAminSupabase||null;
+}
 function scoreAminSearch(query,amin){
  const tokens=searchTokens(query);
  if(!tokens.length)return 0;
@@ -2353,7 +2360,8 @@ $("aminState").addEventListener("change",searchAmins);
 
 async function loadAmins() {
  try{
-  const client=window.myAminSupabase;if(!client){renderAmins([]);return;}
+  const box=$("aminResults");if(box)box.innerHTML='<div class="list-item" role="status">Loading approved Amin profiles from Supabase…</div>';
+  const client=await waitForMyAminSupabase();if(!client)throw new Error("Supabase connection did not initialize. Check your internet and refresh.");
   const {data,error}=await client.rpc("get_public_amin_directory");
   if(error)throw error;
   publicAminsCache=(data||[]).map(a=>({
@@ -2856,10 +2864,10 @@ async function refreshNearbyAmins(userLat=null,userLng=null){
  const mapReady=initNearbyMap();
  if(window.L&&nearbyMapInstance){nearbyAminMarkers.forEach(m=>nearbyMapInstance.removeLayer(m));}
  nearbyAminMarkers=[];
- const list=$("nearbyAminList"),client=window.myAminSupabase;
- if(list)list.innerHTML='<div class="nearby-card" role="status">Loading approved Amin profiles…</div>';
+ const list=$("nearbyAminList");
+ if(list)list.innerHTML='<div class="nearby-card" role="status">Loading approved Amin profiles from Supabase…</div>';
  try{
-  if(!client)throw new Error("Secure database connection is still loading.");
+  const client=await waitForMyAminSupabase();if(!client)throw new Error("Supabase connection did not initialize. Refresh the page and try again.");
   const {data,error}=await client.rpc("get_public_amin_directory");
   if(error)throw error;
   const records=(data||[]).map(a=>({
