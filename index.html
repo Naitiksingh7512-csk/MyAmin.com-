@@ -1423,7 +1423,7 @@ function go(id) {
   panel.classList.add("active");
   panel.scrollIntoView({behavior:"smooth",block:"start"});
   if(id==="find") loadAmins();
-  if(id==="nearby"){setTimeout(()=>startNearbyMap(),220);}
+  if(id==="nearby"){startNearbyMap();}
   if(id==="booking") refreshBookings();
   if(id==="portals") renderPortals();
   if(id==="calculator") calculate();
@@ -2825,13 +2825,10 @@ function stopNearbyLocation(){
  nearbySetStatus(currentLang==="hi"?"लाइव लोकेशन बंद कर दी गई है।":"Live location tracking has been stopped.");
 }
 window.addEventListener("pagehide",stopNearbyLocation);
-async function startNearbyMap(){
+function startNearbyMap(){
  window.__myaminMapStartRequested=true;
  if(!window.isSecureContext){nearbySetStatus("GPS requires HTTPS. Open https://myamin.in directly in Safari.");return;}
- nearbySetStatus("Loading Leaflet interactive map and requesting your iPad GPS…");
- const leafletReady=await loadNearbyMapLibrary();
- if(!leafletReady){nearbySetStatus("Leaflet map could not load. Check internet connection, then tap Use my live location to retry. Amin profiles will still load below.");refreshNearbyAmins();return;}
- const mapElement=$("nearbyMap");if(mapElement)delete mapElement.dataset.leafletLoading;
+ // Start geolocation in the original tap handler before any async wait; iOS Safari may block permission prompts after a delayed call.
  initNearbyMap();
  if(!window.__myaminNearbyAminRefreshTimer){
   window.__myaminNearbyAminRefreshTimer=window.setInterval(()=>{
