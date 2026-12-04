@@ -2906,9 +2906,7 @@ async function nearbyGeocodeAmin(a){
  if(!place||place==="India")return null;
  let cache={};try{cache=JSON.parse(localStorage.getItem(nearbyGeoCacheKey)||"{}");}catch(e){}
  if(cache[place])return cache[place];
- // Use a district-level fallback immediately for Begusarai; this is an approximate public area pin, never a live GPS location.
- if(String(a.district||"").trim().toLowerCase()==="begusarai"&&String(a.state||"").trim().toLowerCase()==="bihar")return [25.4139,86.1349];
- // Other villages retry their locality, district and state through the geocoder.
+ // Resolve the Amin village first, then fall back to district/state if geocoding fails.
  const queries=[place,[a.district,a.state,"India"].filter(Boolean).join(", "),[a.state,"India"].filter(Boolean).join(", ")].filter((v,i,arr)=>v&&arr.indexOf(v)===i);
  for(const query of queries){
   try{
@@ -2919,7 +2917,7 @@ async function nearbyGeocodeAmin(a){
    cache[place]=point;localStorage.setItem(nearbyGeoCacheKey,JSON.stringify(cache));return point;
   }catch(e){}
  }
-
+ if(String(a.district||"").trim().toLowerCase()==="begusarai"&&String(a.state||"").trim().toLowerCase()==="bihar")return [25.4139,86.1349];
  return null;
 }
 async function refreshNearbyAmins(userLat=null,userLng=null){
