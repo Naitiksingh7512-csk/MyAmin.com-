@@ -169,8 +169,8 @@ Deno.serve(async (req: Request) => {
       if (error) return reply({ error: error.message }, 400);
       if (!booking) return reply({ error: "Booking not found" }, 404);
       await audit("booking_status_changed","booking",bookingId,{status});
-      const recipients = [...new Set([booking.customer_user_id,booking.amin_user_id].filter(Boolean))] as string[];
-      for (const userId of recipients) await notify(userId,"Booking status updated","Your booking status is now: "+status,"booking_status","bookings",bookingId);
+      // The database trigger notifies both participants for every booking status change.
+      // Keeping delivery in one place avoids duplicate notifications for Admin status updates.
       return reply({ success: true, booking_id: bookingId, status });
     }
 
