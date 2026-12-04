@@ -2838,41 +2838,73 @@ function stopNearbyLocation(){
 window.addEventListener("pagehide",stopNearbyLocation);
 function startNearbyMap(){
  window.__myaminMapStartRequested=true;
- if(!window.isSecureContext){nearbySetStatus("GPS needs HTTPS. Open https://www.myamin.in in Safari.");return;}
- const mapReady=initNearbyMap();
- if(mapReady)window.__myaminMapStartRequested=false;
- if(!window.__myaminNearbyAminRefreshTimer){window.__myaminNearbyAminRefreshTimer=setInterval(()=>{if(document.getElementById("nearby")?.classList.contains("active")){const p=nearbyCustomerMarker?.getLatLng?.();refreshNearbyAmins(p?.lat??null,p?.lng??null);}},15000);}
- if(!navigator.geolocation){nearbySetStatus("This browser does not support GPS location. Showing approved Amin areas without your live location.");refreshNearbyAmins();return;}
- nearbySetStatus("Requesting your device GPS… If Safari asks, tap Allow. On iPad, check Settings → Privacy & Security → Location Services → Safari Websites.");
- navigator.geolocation.getCurrentPosition(pos=>{
-  const lat=pos.coords.latitude,lng=pos.coords.longitude;
+ if(!window.isSecureContext){nearbySetStatus("GPS requires HTTPS. Open https://myamin.in directly in Safari.");return;}
+ initNearbyMap();
+ if(!window.__myaminNearbyAminRefreshTimer){
+  window.__myaminNearbyAminRefreshTimer=setInterval(()=>{
+   if(document.getElementById("nearby")?.classList.contains("active")){
+    const p=window.nearbyLastCustomerPosition;
+    refreshNearbyAmins(p?.[0]??null,p?.[1]??null);
+   }
+  },30000);
+ }
+ // Load the public Amin directory even while the browser is asking for GPS permission.
+ refreshNearbyAmins(window.nearbyLastCustomerPosition?.[0]??null,window.nearbyLastCustomerPosition?.[1]??null);
+ if(!navigator.geolocation){
+  nearbySetStatus("This browser does not provide GPS. Amin profiles are still listed by their registered areas.");
+  return;
+ }
+ nearbySetStatus("Requesting GPS permission… Keep this page open and tap Allow when Safari asks.");
+ const showPosition=pos=>{
+  const lat=Number(pos.coords.latitude),lng=Number(pos.coords.longitude);
+  if(!Number.isFinite(lat)||!Number.isFinite(lng)){nearbySetStatus("Your device returned an invalid GPS position. Try again.");return;}
+  const previous=window.nearbyLastCustomerPosition;
   window.nearbyLastCustomerPosition=[lat,lng];
-  if(nearbyCustomerMarker&&nearbyMapInstance)nearbyMapInstance.removeLayer(nearbyCustomerMarker);
   if(window.L&&nearbyMapInstance){
-   if(nearbyCustomerMarker)nearbyMapInstance.removeLayer(nearbyCustomerMarker);
+   if(nearbyCustomerMarker){try{nearbyMapInstance.removeLayer(nearbyCustomerMarker);}catch(e){}}
    nearbyCustomerMarker=L.marker([lat,lng],{icon:nearbyCustomerIcon(),title:"Your live location"}).addTo(nearbyMapInstance).bindPopup("<strong>Your live location</strong><br>Blue marker");
-   nearbyMapInstance.setView([lat,lng],15);
-  }else{renderNearbyFallbackMap(lat,lng);}
-  nearbySetStatus("Your location is active (blue marker). Loading approved Amin profiles near you…");
+   nearbyMapInstance.setView([lat,lng],16);
+  }else{
+   renderNearbyFallbackMap(lat,lng);
+  }
+  nearbySetStatus("GPS detected ✓ Blue pin shows your device. Loading nearby approved Amin profiles…");
   refreshNearbyAmins(lat,lng);
   if(nearbyWatchId===null&&navigator.geolocation.watchPosition){
    nearbyWatchId=navigator.geolocation.watchPosition(p=>{
-    const lat=p.coords.latitude,lng=p.coords.longitude,previous=window.nearbyLastCustomerPosition;
+    const nlat=Number(p.coords.latitude),nlng=Number(p.coords.longitude);
+    if(!Number.isFinite(nlat)||!Number.isFinite(nlng))return;
+    const old=window.nearbyLastCustomerPosition;
+    window.nearbyLastCustomerPosition=[nlat,nlng];
     if(nearbyCustomerMarker){
-     nearbyCustomerMarker.setLatLng([lat,lng]);
-     if(nearbyMapInstance&&previous){
-      const moved=Math.hypot((lat-previous[0])*111,(lng-previous[1])*111*Math.cos(lat*Math.PI/180));
-      if(moved>0.15)nearbyMapInstance.panTo([lat,lng],{animate:true,duration:0.5});
+     nearbyCustomerMarker.setLatLng([nlat,nlng]);
+     if(nearbyMapInstance&&old){
+      const moved=Math.hypot((nlat-old[0])*111,(nlng-old[1])*111*Math.cos(nlat*Math.PI/180));
+      if(moved>0.1)nearbyMapInstance.panTo([nlat,nlng],{animate:true,duration:0.4});
      }
-    }else if(window.__myaminMapFallbackActive){renderNearbyFallbackMap(lat,lng);}
-    window.nearbyLastCustomerPosition=[lat,lng];
-    if(previous){
-     const moved=Math.hypot((lat-previous[0])*111,(lng-previous[1])*111*Math.cos(lat*Math.PI/180));
-     if(moved>0.5)refreshNearbyAmins(lat,lng);
+    }else if(window.__myaminMapFallbackActive){renderNearbyFallbackMap(nlat,nlng);}
+    if(old){
+     const moved=Math.hypot((nlat-old[0])*111,(nlng-old[1])*111*Math.cos(nlat*Math.PI/180));
+     if(moved>0.3)refreshNearbyAmins(nlat,nlng);
     }
-   },err=>{if(err&&err.code===1)nearbySetStatus("Location permission was turned off. Allow location access in Safari and tap Use my live location again.");}, {enableHighAccuracy:true,maximumAge:5000,timeout:25000});
+   },err=>{
+    if(err?.code===1)nearbySetStatus("GPS permission was denied. Enable Location Services for Safari in iPad Settings, then tap Use my live location again.");
+   },{enableHighAccuracy:true,maximumAge:3000,timeout:20000});
   }
- },err=>{const msg=err.code===1?"Safari location permission is blocked. In iPad Settings → Privacy & Security → Location Services, enable Location Services and allow Safari Websites; then reload.":err.code===2?"Device location is unavailable. Turn on Location Services, check Wi‑Fi/cellular and try outdoors.": "GPS timed out. Keep Safari open, allow location access, and tap Use my live location again.";nearbySetStatus(msg+" Showing approved Amin areas without your live location.");refreshNearbyAmins();},{enableHighAccuracy:true,timeout:30000,maximumAge:0});
+ };
+ const showError=err=>{
+  const msg=err?.code===1
+   ?"Location permission is blocked. On iPad: Settings → Privacy & Security → Location Services → Safari Websites → While Using the App. Then reload and tap Use my live location."
+   :err?.code===2
+   ?"Your device could not determine GPS. Turn on Location Services and Wi‑Fi, then retry."
+   :"GPS timed out. Keep Safari open and retry; a Wi‑Fi location fix may take a little longer.";
+  nearbySetStatus(msg+" Approved Amin profiles are shown below even without GPS.");
+ };
+ // First try high accuracy; fall back to network/Wi-Fi location if satellite GPS is slow.
+ navigator.geolocation.getCurrentPosition(showPosition,err=>{
+  if(err?.code===1){showError(err);return;}
+  nearbySetStatus("Precise GPS is taking time; trying Wi‑Fi/network location…");
+  navigator.geolocation.getCurrentPosition(showPosition,showError,{enableHighAccuracy:false,maximumAge:60000,timeout:25000});
+ },{enableHighAccuracy:true,maximumAge:0,timeout:12000});
 }
 async function nearbyGeocodeAmin(a){
  if(a.locationSharedAt&&Date.now()-Date.parse(a.locationSharedAt)<90000&&a.latitude!==null&&a.latitude!==undefined&&a.longitude!==null&&a.longitude!==undefined&&Number.isFinite(Number(a.latitude))&&Number.isFinite(Number(a.longitude)))return [Number(a.latitude),Number(a.longitude)];
@@ -2914,16 +2946,19 @@ async function refreshNearbyAmins(userLat=null,userLng=null){
   }));
   if(!records.length){if(list)list.innerHTML='<div class="nearby-card"><strong>No approved Amin profiles yet.</strong><small>Only approved and active Amin profiles appear here. New registrations must be approved by Admin first.</small></div>';nearbySetStatus("No approved and active Amin profiles are available yet.");return;}
   nearbySetStatus("Finding approved Amin areas from Supabase…");
-  const found=[];
-  for(const a of records){
+  const found=await Promise.all(records.map(async a=>{
    const hasExactGps=!!a.locationSharedAt&&Date.now()-Date.parse(a.locationSharedAt)<90000&&a.latitude!==null&&a.latitude!==undefined&&a.longitude!==null&&a.longitude!==undefined&&Number.isFinite(Number(a.latitude))&&Number.isFinite(Number(a.longitude));
    let point=hasExactGps?[Number(a.latitude),Number(a.longitude)]:await nearbyGeocodeAmin(a);
    if(point&&!point.every(Number.isFinite))point=null;
-   if(point&&window.L&&nearbyMapInstance){
-    const marker=L.marker(point,{icon:nearbyAminIcon()}).addTo(nearbyMapInstance).bindPopup("<strong>"+safe(a.name)+"</strong><br>"+safe([a.place,a.district,a.state].filter(Boolean).join(", "))+"<br><small>"+(hasExactGps?"Amin voluntarily shared GPS":"Approximate registered area")+"</small>");
+   return {a,point,hasExactGps};
+  }));
+  // Draw all Amin pins together after geocoding; the profile list remains independent of map tiles.
+  if(window.L&&nearbyMapInstance){
+   found.forEach(x=>{
+    if(!x.point)return;
+    const marker=L.marker(x.point,{icon:nearbyAminIcon()}).addTo(nearbyMapInstance).bindPopup("<strong>"+safe(x.a.name)+"</strong><br>"+safe([x.a.place,x.a.district,x.a.state].filter(Boolean).join(", "))+"<br><small>"+(x.hasExactGps?"Amin voluntarily shared GPS":"Approximate registered area")+"</small>");
     nearbyAminMarkers.push(marker);
-   }
-   found.push({a,point});
+   });
   }
   if(userLat!==null&&userLng!==null){found.forEach(x=>{if(!x.point){x.distance=Infinity;return;}const rad=v=>v*Math.PI/180,dl=rad(x.point[0]-userLat),dn=rad(x.point[1]-userLng),q=Math.sin(dl/2)**2+Math.cos(rad(userLat))*Math.cos(rad(x.point[0]))*Math.sin(dn/2)**2;x.distance=6371*2*Math.atan2(Math.sqrt(q),Math.sqrt(1-q));});found.sort((a,b)=>(a.distance??Infinity)-(b.distance??Infinity));}
   const ratingOrder=[...found].filter(x=>x.a.reviewCount>0).sort((a,b)=>b.a.rating-a.a.rating||b.a.reviewCount-a.a.reviewCount);
