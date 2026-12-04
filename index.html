@@ -2919,7 +2919,7 @@ async function nearbyGeocodeAmin(a){
  const queries=[place,[a.district,a.state,"India"].filter(Boolean).join(", "),[a.state,"India"].filter(Boolean).join(", ")].filter((v,i,arr)=>v&&arr.indexOf(v)===i);
  for(const query of queries){
   try{
-   const response=await fetch("https://nominatim.openstreetmap.org/search?format=json&limit=1&q="+encodeURIComponent(query),{headers:{Accept:"application/json"}});
+   const controller=new AbortController();const timeout=window.setTimeout(()=>controller.abort(),5000);const response=await fetch("https://nominatim.openstreetmap.org/search?format=json&limit=1&q="+encodeURIComponent(query),{headers:{Accept:"application/json"},signal:controller.signal});window.clearTimeout(timeout);
    if(!response.ok)continue;const data=await response.json();if(!data.length)continue;
    const point=[Number(data[0].lat),Number(data[0].lon)];
    if(!point.every(Number.isFinite))continue;
@@ -2946,7 +2946,12 @@ async function refreshNearbyAmins(userLat=null,userLng=null){
    locationSharedAt:a.location_shared_at,rating:Number(a.rating)||0,reviewCount:Number(a.review_count)||0
   }));
   if(!records.length){if(list)list.innerHTML='<div class="nearby-card"><strong>No approved Amin profiles yet.</strong><small>Only approved and active Amin profiles appear here. New registrations must be approved by Admin first.</small></div>';nearbySetStatus("No approved and active Amin profiles are available yet.");return;}
-  nearbySetStatus("Finding approved Amin areas from Supabase…");
+  // Render the approved directory immediately. Map/geocoder delays must never hide Amin profiles.
+  if(list)list.innerHTML=records.map(a=>{
+   const id=safe(a.profileId),phone=String(a.phone||"").replace(/[^0-9+]/g,""),wa=String(a.whatsapp||a.phone||"").replace(/[^0-9]/g,"");
+   return '<div class="nearby-card"><strong>'+safe(a.name)+'</strong><small>★ '+(a.reviewCount?a.rating+"/5 · "+a.reviewCount+" review(s)":"No ratings yet")+'</small><small>'+safe([a.place,a.district,a.state].filter(Boolean).join(", "))+' · Registered area</small><div class="amin-action-row"><button class="btn btn-outline btn-small" type="button" onclick="openDirectoryAminProfile(\\''+id+'\\')">View profile</button><button class="btn btn-green btn-small" type="button" onclick="prefillBooking(\\''+id+'\\')">Book</button>'+(phone?'<a class="btn btn-outline btn-small" href="tel:'+phone+'">Call</a>':"")+(wa?'<a class="btn btn-outline btn-small" target="_blank" rel="noopener" href="https://wa.me/'+wa+'">WhatsApp</a>':"")+'</div></div>';
+  }).join("");
+  nearbySetStatus("Showing "+records.length+" approved Amin profile(s). Loading map pins…");
   const found=await Promise.all(records.map(async a=>{
    const hasExactGps=!!a.locationSharedAt&&Date.now()-Date.parse(a.locationSharedAt)<90000&&a.latitude!==null&&a.latitude!==undefined&&a.longitude!==null&&a.longitude!==undefined&&Number.isFinite(Number(a.latitude))&&Number.isFinite(Number(a.longitude));
    let point=hasExactGps?[Number(a.latitude),Number(a.longitude)]:await nearbyGeocodeAmin(a);
