@@ -1702,9 +1702,9 @@ async function renderAminPaymentNotices(amin){
   const client=window.myAminSupabase;if(!client)throw new Error("Secure account session required.");
   const {data:{user},error:userError}=await client.auth.getUser();if(userError)throw userError;
   if(!user||user.id!==amin.userId)throw new Error("Amin account verification failed.");
-  const {data,error}=await client.from("notifications").select("id,title,body,attachment_path,created_at,read_at").eq("user_id",user.id).eq("notification_type","admin_notice").order("created_at",{ascending:false});if(error)throw error;
+  const {data,error}=await client.from("notifications").select("id,title,body,attachment_path,notification_type,created_at,read_at").eq("user_id",user.id).order("created_at",{ascending:false}).limit(100);if(error)throw error;
   if(!data?.length){box.innerHTML='<p>'+(currentLang==="hi"?"अभी कोई एडमिन नोटिस नहीं है।":"No admin notices yet.")+'</p>';return;}
-  box.innerHTML=data.map(n=>'<article class="list-item" style="margin:10px 0;border:1px solid #e1ebe5;border-radius:14px;padding:14px"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><strong>'+safe(n.title||"Admin notice")+'</strong><small>'+safe(new Date(n.created_at).toLocaleString(currentLang==="hi"?"hi-IN":"en-IN"))+'</small></div><p style="white-space:pre-wrap">'+safe(n.body||"")+'</p>'+(n.attachment_path?'<img src="'+safe(n.attachment_path)+'" alt="Admin notice attachment" loading="lazy" style="display:block;max-width:100%;max-height:260px;object-fit:contain;border-radius:10px;margin-top:10px">':'')+'</article>').join("");
+  box.innerHTML=data.map(n=>'<article class="list-item" style="margin:10px 0;border:1px solid #e1ebe5;border-radius:14px;padding:14px"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><strong>'+safe(n.title||"Notification")+'</strong><small>'+safe(new Date(n.created_at).toLocaleString(currentLang==="hi"?"hi-IN":"en-IN"))+'</small></div><p style="white-space:pre-wrap">'+safe(n.body||"")+'</p><small class="muted">'+safe(n.notification_type||"notice")+'</small>'+(n.attachment_path?'<img src="'+safe(n.attachment_path)+'" alt="Admin notice attachment" loading="lazy" style="display:block;max-width:100%;max-height:260px;object-fit:contain;border-radius:10px;margin-top:10px">':'')+'</article>').join("");
   const unread=data.filter(n=>!n.read_at).map(n=>n.id);if(unread.length)await client.from("notifications").update({read_at:new Date().toISOString()}).in("id",unread);
  }catch(e){box.textContent=e.message||"Admin notices could not be loaded.";}
 }
@@ -2892,7 +2892,7 @@ async function refreshNearbyAmins(userLat=null,userLng=null){
    }
    found.push({a,point});
   }
-  if(userLat!==null&&userLng!==null){found.forEach(x=>{const rad=v=>v*Math.PI/180,dl=rad(x.point[0]-userLat),dn=rad(x.point[1]-userLng),q=Math.sin(dl/2)**2+Math.cos(rad(userLat))*Math.cos(rad(x.point[0]))*Math.sin(dn/2)**2;x.distance=6371*2*Math.atan2(Math.sqrt(q),Math.sqrt(1-q));});found.sort((a,b)=>(a.distance??Infinity)-(b.distance??Infinity));}
+  if(userLat!==null&&userLng!==null){found.forEach(x=>{if(!x.point){x.distance=Infinity;return;}const rad=v=>v*Math.PI/180,dl=rad(x.point[0]-userLat),dn=rad(x.point[1]-userLng),q=Math.sin(dl/2)**2+Math.cos(rad(userLat))*Math.cos(rad(x.point[0]))*Math.sin(dn/2)**2;x.distance=6371*2*Math.atan2(Math.sqrt(q),Math.sqrt(1-q));});found.sort((a,b)=>(a.distance??Infinity)-(b.distance??Infinity));}
   const ratingOrder=[...found].filter(x=>x.a.reviewCount>0).sort((a,b)=>b.a.rating-a.a.rating||b.a.reviewCount-a.a.reviewCount);
   if(list)list.innerHTML=found.map(x=>{
    const id=safe(x.a.profileId),rank=x.a.reviewCount?"Rating rank #"+(ratingOrder.findIndex(y=>y.a.profileId===x.a.profileId)+1):"Not ranked yet";
