@@ -2831,9 +2831,12 @@ function startNearbyMap(){
   refreshNearbyAmins(lat,lng);
   if(nearbyWatchId===null&&navigator.geolocation.watchPosition){
    nearbyWatchId=navigator.geolocation.watchPosition(p=>{
-    if(nearbyCustomerMarker)nearbyCustomerMarker.setLatLng([p.coords.latitude,p.coords.longitude]);
+    if(nearbyCustomerMarker){
+     nearbyCustomerMarker.setLatLng([p.coords.latitude,p.coords.longitude]);
+    }else if(window.__myaminMapFallbackActive){
+     renderNearbyFallbackMap(p.coords.latitude,p.coords.longitude);
+    }
     window.nearbyLastCustomerPosition=[p.coords.latitude,p.coords.longitude];
-    else if(window.__myaminMapFallbackActive)renderNearbyFallbackMap(p.coords.latitude,p.coords.longitude);
    },()=>{}, {enableHighAccuracy:true,maximumAge:10000,timeout:20000});
   }
  },err=>{const msg=err.code===1?"Safari location permission is blocked. In iPad Settings → Privacy & Security → Location Services, enable Location Services and allow Safari Websites; then reload.":err.code===2?"Device location is unavailable. Turn on Location Services, check Wi‑Fi/cellular and try outdoors.": "GPS timed out. Keep Safari open, allow location access, and tap Use my live location again.";nearbySetStatus(msg+" Showing approved Amin areas without your live location.");refreshNearbyAmins();},{enableHighAccuracy:true,timeout:30000,maximumAge:0});
