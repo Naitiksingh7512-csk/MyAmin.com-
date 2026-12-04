@@ -1006,7 +1006,7 @@ header{
       <div class="field"><label for="aminSearch">नाम / स्थान / जिला</label><input id="aminSearch" placeholder="जैसे: पटना, बरौनी, Naitik"></div>
       <div class="field"><label for="aminState">राज्य</label><select id="aminState"><option value="">सभी राज्य</option><option>Bihar</option><option>Jharkhand</option><option>Uttar Pradesh</option><option>West Bengal</option></select></div>
     </div>
-    <div class="form-actions"><button class="btn btn-green" onclick="searchAmins()">Search</button><button class="btn btn-outline" onclick="loadAmins()">सभी प्रोफ़ाइल</button><button class="btn btn-outline" type="button" style="border:2px solid #dc2626;color:#dc2626" onclick="go('nearby');startNearbyMap()" aria-label="Share live location and find nearby Amin">📍 Share location · Nearby Amin</button></div>
+    <div class="form-actions"><button class="btn btn-green" onclick="searchAmins()">Search</button><button class="btn btn-outline" onclick="loadAmins()">सभी प्रोफ़ाइल</button><button class="btn btn-outline" type="button" style="border:2px solid #dc2626;color:#dc2626" onclick="go('nearby')" aria-label="Share live location and find nearby Amin">📍 Share location · Nearby Amin</button></div>
     <div id="aminResults" class="list"></div>
   </section>
 
@@ -1423,7 +1423,7 @@ function go(id) {
   panel.classList.add("active");
   panel.scrollIntoView({behavior:"smooth",block:"start"});
   if(id==="find") loadAmins();
-  if(id==="nearby"){if(!window.__myaminNearbyAminRefreshTimer){window.__myaminNearbyAminRefreshTimer=setInterval(()=>{if(document.getElementById("nearby")?.classList.contains("active")){const p=nearbyCustomerMarker?.getLatLng?.();refreshNearbyAmins(p?.lat??null,p?.lng??null);}},15000);}setTimeout(()=>{if(initNearbyMap())refreshNearbyAmins(nearbyCustomerMarker?.getLatLng?.().lat??null,nearbyCustomerMarker?.getLatLng?.().lng??null);},220);}
+  if(id==="nearby"){setTimeout(()=>startNearbyMap(),220);}
   if(id==="booking") refreshBookings();
   if(id==="portals") renderPortals();
   if(id==="calculator") calculate();
@@ -2907,7 +2907,7 @@ function startNearbyMap(){
   }
  },{enableHighAccuracy:true,maximumAge:10000,timeout:20000});
 }
-async function nearbyGeocodeAmin(a){
+async async function nearbyGeocodeAmin(a){
  if(a.locationSharedAt&&Date.now()-Date.parse(a.locationSharedAt)<90000&&a.latitude!==null&&a.latitude!==undefined&&a.longitude!==null&&a.longitude!==undefined&&Number.isFinite(Number(a.latitude))&&Number.isFinite(Number(a.longitude)))return [Number(a.latitude),Number(a.longitude)];
  const place=[a.place,a.district,a.state,"India"].filter(Boolean).join(", ");
  if(!place||place==="India")return null;
