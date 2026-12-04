@@ -2841,70 +2841,71 @@ function startNearbyMap(){
  if(!window.isSecureContext){nearbySetStatus("GPS requires HTTPS. Open https://myamin.in directly in Safari.");return;}
  initNearbyMap();
  if(!window.__myaminNearbyAminRefreshTimer){
-  window.__myaminNearbyAminRefreshTimer=setInterval(()=>{
+  window.__myaminNearbyAminRefreshTimer=window.setInterval(()=>{
    if(document.getElementById("nearby")?.classList.contains("active")){
     const p=window.nearbyLastCustomerPosition;
     refreshNearbyAmins(p?.[0]??null,p?.[1]??null);
    }
   },30000);
  }
- // Load the public Amin directory even while the browser is asking for GPS permission.
+ // Load the public directory independently from GPS so users can still see approved Amin profiles.
  refreshNearbyAmins(window.nearbyLastCustomerPosition?.[0]??null,window.nearbyLastCustomerPosition?.[1]??null);
  if(!navigator.geolocation){
-  nearbySetStatus("This browser does not provide GPS. Amin profiles are still listed by their registered areas.");
+  nearbySetStatus("This browser does not provide GPS. Approved Amin profiles are still listed below.");
   return;
  }
- nearbySetStatus("Requesting GPS permission… Keep this page open and tap Allow when Safari asks.");
- const showPosition=pos=>{
-  const lat=Number(pos.coords.latitude),lng=Number(pos.coords.longitude);
-  if(!Number.isFinite(lat)||!Number.isFinite(lng)){nearbySetStatus("Your device returned an invalid GPS position. Try again.");return;}
-  const previous=window.nearbyLastCustomerPosition;
+ const applyPosition=pos=>{
+  const lat=Number(pos?.coords?.latitude),lng=Number(pos?.coords?.longitude);
+  if(!Number.isFinite(lat)||!Number.isFinite(lng))return;
+  const old=window.nearbyLastCustomerPosition;
   window.nearbyLastCustomerPosition=[lat,lng];
   if(window.L&&nearbyMapInstance){
-   if(nearbyCustomerMarker){try{nearbyMapInstance.removeLayer(nearbyCustomerMarker);}catch(e){}}
-   nearbyCustomerMarker=L.marker([lat,lng],{icon:nearbyCustomerIcon(),title:"Your live location"}).addTo(nearbyMapInstance).bindPopup("<strong>Your live location</strong><br>Blue marker");
-   nearbyMapInstance.setView([lat,lng],16);
+   if(nearbyCustomerMarker){
+    nearbyCustomerMarker.setLatLng([lat,lng]);
+   }else{
+    nearbyCustomerMarker=L.marker([lat,lng],{icon:nearbyCustomerIcon(),title:"Your live location"}).addTo(nearbyMapInstance);
+   }
+   nearbyCustomerMarker.bindPopup("<strong>Your live location</strong><br>Blue marker");
+   if(!old)nearbyMapInstance.setView([lat,lng],15);
+   else{
+    const moved=Math.hypot((lat-old[0])*111,(lng-old[1])*111*Math.cos(lat*Math.PI/180));
+    if(moved>0.1)nearbyMapInstance.panTo([lat,lng],{animate:true,duration:0.4});
+   }
   }else{
    renderNearbyFallbackMap(lat,lng);
   }
-  nearbySetStatus("GPS detected ✓ Blue pin shows your device. Loading nearby approved Amin profiles…");
-  refreshNearbyAmins(lat,lng);
-  if(nearbyWatchId===null&&navigator.geolocation.watchPosition){
-   nearbyWatchId=navigator.geolocation.watchPosition(p=>{
-    const nlat=Number(p.coords.latitude),nlng=Number(p.coords.longitude);
-    if(!Number.isFinite(nlat)||!Number.isFinite(nlng))return;
-    const old=window.nearbyLastCustomerPosition;
-    window.nearbyLastCustomerPosition=[nlat,nlng];
-    if(nearbyCustomerMarker){
-     nearbyCustomerMarker.setLatLng([nlat,nlng]);
-     if(nearbyMapInstance&&old){
-      const moved=Math.hypot((nlat-old[0])*111,(nlng-old[1])*111*Math.cos(nlat*Math.PI/180));
-      if(moved>0.1)nearbyMapInstance.panTo([nlat,nlng],{animate:true,duration:0.4});
-     }
-    }else if(window.__myaminMapFallbackActive){renderNearbyFallbackMap(nlat,nlng);}
-    if(old){
-     const moved=Math.hypot((nlat-old[0])*111,(nlng-old[1])*111*Math.cos(nlat*Math.PI/180));
-     if(moved>0.3)refreshNearbyAmins(nlat,nlng);
-    }
-   },err=>{
-    if(err?.code===1)nearbySetStatus("GPS permission was denied. Enable Location Services for Safari in iPad Settings, then tap Use my live location again.");
-   },{enableHighAccuracy:true,maximumAge:3000,timeout:20000});
+  const accuracy=Number(pos?.coords?.accuracy);
+  nearbySetStatus("Live location detected ✓ Blue pin updated"+(Number.isFinite(accuracy)?" · accuracy about "+Math.round(accuracy)+" m":"")+". Loading nearby approved Amin profiles…");
+  const now=Date.now();
+  if(!window.__myaminNearbyLastDirectoryRefresh||now-window.__myaminNearbyLastDirectoryRefresh>20000){
+   window.__myaminNearbyLastDirectoryRefresh=now;
+   refreshNearbyAmins(lat,lng);
   }
  };
- const showError=err=>{
-  const msg=err?.code===1
-   ?"Location permission is blocked. On iPad: Settings → Privacy & Security → Location Services → Safari Websites → While Using the App. Then reload and tap Use my live location."
-   :err?.code===2
-   ?"Your device could not determine GPS. Turn on Location Services and Wi‑Fi, then retry."
-   :"GPS timed out. Keep Safari open and retry; a Wi‑Fi location fix may take a little longer.";
-  nearbySetStatus(msg+" Approved Amin profiles are shown below even without GPS.");
+ const showGeoError=err=>{
+  if(err?.code===1){
+   nearbySetStatus("Location permission is blocked. On iPad: Settings → Privacy & Security → Location Services → Safari Websites → While Using the App. Then allow location for myamin.in and tap Use my live location again. Approved Amin profiles remain listed below.");
+  }else if(!window.nearbyLastCustomerPosition){
+   nearbySetStatus("Waiting for device location… Keep Safari open, turn on Wi‑Fi and Location Services, and allow the location request. Approved Amin profiles remain listed below.");
+  }
  };
- // First try high accuracy; fall back to network/Wi-Fi location if satellite GPS is slow.
- navigator.geolocation.getCurrentPosition(showPosition,err=>{
-  if(err?.code===1){showError(err);return;}
-  nearbySetStatus("Precise GPS is taking time; trying Wi‑Fi/network location…");
-  navigator.geolocation.getCurrentPosition(showPosition,showError,{enableHighAccuracy:false,maximumAge:60000,timeout:25000});
- },{enableHighAccuracy:true,maximumAge:0,timeout:12000});
+ nearbySetStatus("Requesting live location from your iPad… Keep Safari open and tap Allow if asked.");
+ // Start continuous tracking immediately. Previously watchPosition started only after
+ // getCurrentPosition succeeded, so a slow first GPS fix could prevent live tracking entirely.
+ if(nearbyWatchId===null&&navigator.geolocation.watchPosition){
+  nearbyWatchId=navigator.geolocation.watchPosition(applyPosition,showGeoError,{
+   enableHighAccuracy:true,maximumAge:10000,timeout:60000
+  });
+ }
+ // Also request a one-time position to get the first blue pin as quickly as possible.
+ navigator.geolocation.getCurrentPosition(applyPosition,err=>{
+  showGeoError(err);
+  if(err?.code!==1&&!window.nearbyLastCustomerPosition){
+   navigator.geolocation.getCurrentPosition(applyPosition,showGeoError,{
+    enableHighAccuracy:false,maximumAge:60000,timeout:30000
+   });
+  }
+ },{enableHighAccuracy:true,maximumAge:10000,timeout:20000});
 }
 async function nearbyGeocodeAmin(a){
  if(a.locationSharedAt&&Date.now()-Date.parse(a.locationSharedAt)<90000&&a.latitude!==null&&a.latitude!==undefined&&a.longitude!==null&&a.longitude!==undefined&&Number.isFinite(Number(a.latitude))&&Number.isFinite(Number(a.longitude)))return [Number(a.latitude),Number(a.longitude)];
