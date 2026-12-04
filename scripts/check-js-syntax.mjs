@@ -20,11 +20,11 @@ function check(source, label) {
 
 for (const file of htmlFiles) {
   const html = fs.readFileSync(file, "utf8");
-  const scripts = [...html.matchAll(/<script\\b([^>]*)>([\\s\\S]*?)<\\/script>/gi)];
+  const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)];
   for (let i = 0; i < scripts.length; i++) {
     const attrs = scripts[i][1];
     const code = scripts[i][2];
-    if (!code.trim() || /application\\/ld\\+json/i.test(attrs) || /\\bsrc\\s*=/.test(attrs)) continue;
+    if (!code.trim() || /application\/ld\+json/i.test(attrs) || /\bsrc\s*=/.test(attrs)) continue;
     check(code, file + " inline script #" + (i + 1));
   }
 }
