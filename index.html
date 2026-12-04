@@ -2725,40 +2725,20 @@ function nearbySetStatus(message){const el=$("nearbyStatus");if(el)el.textConten
 function nearbyAminIcon(){return L.divIcon({className:"",html:'<div class="nearby-pin"></div>',iconSize:[20,20],iconAnchor:[10,19]});}
 function nearbyCustomerIcon(){return L.divIcon({className:"",html:'<div class="nearby-customer-pin"></div>',iconSize:[24,24],iconAnchor:[12,12]});}
 function loadNearbyMapLibrary(){
- if(window.L)return Promise.resolve(true);
+ if(window.L&&typeof window.L.map==="function")return Promise.resolve(true);
  if(window.__myaminLeafletLoadPromise)return window.__myaminLeafletLoadPromise;
- const cssUrls=["https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css","https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css","https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"];
- const jsUrls=["https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js","https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js","https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"];
- const withTimeout=(promise,ms)=>Promise.race([promise,new Promise(resolve=>window.setTimeout(()=>resolve(false),ms))]);
- const loadCss=async()=>{
-  for(const url of cssUrls){
-   const ok=await withTimeout(new Promise(resolve=>{
-    const link=document.createElement("link");link.rel="stylesheet";link.href=url;link.dataset.myaminLeafletCss="1";
-    link.onload=()=>resolve(true);link.onerror=()=>{link.remove();resolve(false);};document.head.appendChild(link);
-   }),2200);
-   if(ok)return true;
-  }
-  // Minimal Leaflet layout CSS keeps the map usable if stylesheet CDNs are blocked.
-  if(!document.getElementById("myamin-leaflet-fallback-css")){
-   const style=document.createElement("style");style.id="myamin-leaflet-fallback-css";
-   style.textContent=".leaflet-container{overflow:hidden;position:relative;outline:0;background:#e8efe9}.leaflet-pane,.leaflet-tile,.leaflet-marker-icon,.leaflet-marker-shadow,.leaflet-tile-container,.leaflet-map-pane svg,.leaflet-map-pane canvas{position:absolute;left:0;top:0}.leaflet-container img{max-width:none!important;max-height:none!important}.leaflet-tile{visibility:hidden;user-select:none;-webkit-user-drag:none}.leaflet-tile-loaded{visibility:inherit}.leaflet-zoom-box{position:absolute;box-sizing:border-box;border:2px dotted #38f;background:#38f2}.leaflet-overlay-pane svg{user-select:none}.leaflet-marker-icon,.leaflet-marker-shadow{display:block}.leaflet-control-container{position:absolute;inset:0;pointer-events:none}.leaflet-top,.leaflet-bottom{position:absolute;z-index:1000;pointer-events:none}.leaflet-top{top:0}.leaflet-bottom{bottom:0}.leaflet-left{left:0}.leaflet-right{right:0}.leaflet-control{float:left;clear:both;pointer-events:auto}.leaflet-right .leaflet-control{float:right}.leaflet-bar a{display:block;width:30px;height:30px;line-height:30px;text-align:center;background:#fff;color:#222;text-decoration:none;border-bottom:1px solid #ccc}.leaflet-bar a:last-child{border-bottom:0}.leaflet-popup{position:absolute;text-align:center;margin-bottom:20px}.leaflet-popup-content-wrapper{padding:1px;text-align:left;border-radius:12px;background:#fff;box-shadow:0 3px 14px #0003}.leaflet-popup-content{margin:12px 18px;line-height:1.4}.leaflet-popup-tip-container{width:40px;height:20px;position:absolute;left:50%;margin-left:-20px;overflow:hidden}.leaflet-popup-tip{width:17px;height:17px;margin:-10px auto 0;transform:rotate(45deg);background:#fff}.leaflet-container a{color:#1675b8}.leaflet-div-icon{background:transparent;border:0}";
-   document.head.appendChild(style);
-  }
-  return false;
- };
- const loadScript=async()=>{
-  for(const url of jsUrls){
-   const ok=await withTimeout(new Promise(resolve=>{
-    const script=document.createElement("script");script.src=url;script.async=true;script.crossOrigin="anonymous";
-    script.onload=()=>resolve(!!window.L);script.onerror=()=>{script.remove();resolve(false);};document.head.appendChild(script);
-   }),3200);
-   if(ok&&window.L)return true;
-  }
-  return false;
- };
- window.__myaminLeafletLoadPromise=Promise.all([loadCss(),loadScript()])
-  .then(([cssOk,jsOk])=>!!jsOk&&!!window.L)
-  .catch(()=>false);
+ const cssUrls=["https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css","https://unpkg.com/leaflet@1.9.4/dist/leaflet.css","https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css"];
+ const jsUrls=["https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js","https://unpkg.com/leaflet@1.9.4/dist/leaflet.js","https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"];
+ if(!document.querySelector('link[data-myamin-leaflet-css="1"]')){
+  const link=document.createElement("link");link.rel="stylesheet";link.href=cssUrls[0];link.dataset.myaminLeafletCss="1";link.onerror=()=>link.remove();document.head.appendChild(link);
+ }
+ const loadScript=url=>new Promise(resolve=>{
+  const script=document.createElement("script");let settled=false;
+  const finish=ok=>{if(settled)return;settled=true;window.clearTimeout(timer);if(!ok)script.remove();resolve(!!ok&&!!window.L&&typeof window.L.map==="function");};
+  const timer=window.setTimeout(()=>finish(false),10000);
+  script.src=url;script.async=true;script.crossOrigin="anonymous";script.onload=()=>finish(true);script.onerror=()=>finish(false);document.head.appendChild(script);
+ });
+ window.__myaminLeafletLoadPromise=(async()=>{for(const url of jsUrls){if(await loadScript(url))return true;}return !!(window.L&&typeof window.L.map==="function");})().catch(()=>false);
  return window.__myaminLeafletLoadPromise;
 }
 function renderNearbyFallbackMap(lat=null,lng=null){
