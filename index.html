@@ -2780,7 +2780,11 @@ function initNearbyMap(){
  const mapElement=$("nearbyMap");
  if(!mapElement){nearbySetStatus("Map container is missing. Reload MyAmin.in and try again.");return false;}
  if(!window.L){
-  nearbySetStatus("Loading map engine… Trying alternate map CDNs.");
+  // Show a real OpenStreetMap view immediately; Leaflet replaces it when the library is ready.
+  // This keeps the map visible even when a CDN is slow or the visitor denies GPS permission.
+  const savedPoint=window.nearbyLastCustomerPosition;
+  renderNearbyFallbackMap(savedPoint?.[0]??null,savedPoint?.[1]??null);
+  nearbySetStatus("Showing the map while the Leaflet engine loads…");
   if(!window.__myaminLeafletLoadPromise)window.__myaminLeafletLoadPromise=loadNearbyMapLibrary();
   window.__myaminLeafletLoadPromise.then(ok=>{
    window.__myaminLeafletLoadPromise=null;
