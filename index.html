@@ -2735,7 +2735,7 @@ function loadNearbyMapLibrary(){
  const loadScript=url=>new Promise(resolve=>{
   const script=document.createElement("script");let settled=false;
   const finish=ok=>{if(settled)return;settled=true;window.clearTimeout(timer);if(!ok)script.remove();resolve(!!ok&&!!window.L&&typeof window.L.map==="function");};
-  const timer=window.setTimeout(()=>finish(false),10000);
+  const timer=window.setTimeout(()=>finish(false),6000);
   script.src=url;script.async=true;script.crossOrigin="anonymous";script.onload=()=>finish(true);script.onerror=()=>finish(false);document.head.appendChild(script);
  });
  window.__myaminLeafletLoadPromise=(async()=>{for(const url of jsUrls){if(await loadScript(url))return true;}return !!(window.L&&typeof window.L.map==="function");})().catch(()=>false);
@@ -2764,7 +2764,7 @@ function initNearbyMap(){
    if(window.__myaminLeafletLoadPromise===leafletPromise)window.__myaminLeafletLoadPromise=null;
    renderNearbyFallbackMap();
    nearbySetStatus("Map engine did not respond. Check your connection, then tap Use my live location to retry. Approved Amin profiles remain listed below.");
-  },9000);
+  },22000);
   leafletPromise.then(ok=>{
    if(leafletSettled)return;
    leafletSettled=true;
