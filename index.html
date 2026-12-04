@@ -1010,7 +1010,7 @@ header{
     <div id="aminResults" class="list"></div>
   </section>
 
-<section id="nearby" class="panel nearby-panel"><div class="nearby-head"><div><span class="search-kicker">GPS · LIVE MAP</span><h2>Find Nearby Amin | आस-पास के अमीन</h2><p>Allow location access to see your live position and approved Amin profiles around you.</p></div><button class="btn btn-outline" type="button" onclick="go('home')">← Back</button></div><div class="nearby-location-search"><input id="nearbyLocationQuery" type="search" placeholder="Search village, town, district or PIN code" aria-label="Search map location"><button class="btn btn-green" type="button" onclick="searchNearbyLocation()" aria-label="Search location"><span aria-hidden="true">⌕</span> Search location</button></div><div class="nearby-legend"><span><i class="legend-dot customer-dot"></i> Your live location</span><span><i class="legend-dot amin-dot"></i> Amin location (GPS if shared, otherwise approximate area)</span></div><div id="nearbyMap" role="application" aria-label="Map showing your live location and nearby approved Amin profiles"><iframe title="MyAmin map preview" src="https://www.openstreetmap.org/export/embed.html?bbox=85.954%2C25.234%2C86.314%2C25.594&layer=mapnik&marker=25.4139%2C86.1349" loading="eager" referrerpolicy="no-referrer-when-downgrade" allowfullscreen style="display:block;width:100%;height:100%;min-height:330px;border:0;border-radius:18px;background:#e8efe9"></iframe></div><div class="nearby-actions"><button class="btn btn-green" type="button" onclick="startNearbyMap()">⌖ Use my live location</button><button class="btn btn-outline" type="button" onclick="refreshNearbyAmins()">Refresh Amin locations</button><button class="btn btn-outline" type="button" onclick="stopNearbyLocation()">Stop live location</button></div><p id="nearbyStatus" class="notice" aria-live="polite">Your location is only used after you allow GPS access. Amin pins are approximate area locations based on their registered village/city.</p><div id="nearbyAminList" class="list"></div></section>
+<section id="nearby" class="panel nearby-panel"><div class="nearby-head"><div><span class="search-kicker">GPS · LIVE MAP</span><h2>Find Nearby Amin | आस-पास के अमीन</h2><p>Allow location access to see your live position and approved Amin profiles around you.</p></div><button class="btn btn-outline" type="button" onclick="go('home')">← Back</button></div><div class="nearby-location-search"><input id="nearbyLocationQuery" type="search" placeholder="Search village, town, district or PIN code" aria-label="Search map location"><button class="btn btn-green" type="button" onclick="searchNearbyLocation()" aria-label="Search location"><span aria-hidden="true">⌕</span> Search location</button></div><div class="nearby-legend"><span><i class="legend-dot customer-dot"></i> Your live location</span><span><i class="legend-dot amin-dot"></i> Amin location (GPS if shared, otherwise approximate area)</span></div><div id="nearbyMap" role="application" aria-label="Interactive Leaflet map showing your live location and nearby approved Amin profiles"><div style="height:100%;min-height:330px;display:grid;place-items:center;color:#52675c">Loading interactive map…</div></div><div class="nearby-actions"><button class="btn btn-green" type="button" onclick="startNearbyMap()">⌖ Use my live location</button><button class="btn btn-outline" type="button" onclick="refreshNearbyAmins()">Refresh Amin locations</button><button class="btn btn-outline" type="button" onclick="stopNearbyLocation()">Stop live location</button></div><p id="nearbyStatus" class="notice" aria-live="polite">Your location is only used after you allow GPS access. Amin pins are approximate area locations based on their registered village/city.</p><div id="nearbyAminList" class="list"></div></section>
   <!-- NORMAL CUSTOMER LOGIN -->
   <section id="login" class="panel">
     <h2>👤 Customer Login / ग्राहक लॉगिन</h2>
@@ -2763,36 +2763,25 @@ function loadNearbyMapLibrary(){
 }
 function renderNearbyFallbackMap(lat=null,lng=null){
  const el=$("nearbyMap");if(!el)return;
- if(nearbyMapInstance){try{nearbyMapInstance.remove();}catch(e){}nearbyMapInstance=null;nearbyAminMarkers=[];}
- const centerLat=lat!==null&&lat!==undefined&&lat!==""&&Number.isFinite(Number(lat))?Number(lat):25.4139;
- const centerLng=lng!==null&&lng!==undefined&&lng!==""&&Number.isFinite(Number(lng))?Number(lng):86.1349;
- const delta=0.18;
- const west=(centerLng-delta).toFixed(5),east=(centerLng+delta).toFixed(5),south=(centerLat-delta).toFixed(5),north=(centerLat+delta).toFixed(5);
- const marker="&marker="+centerLat.toFixed(6)+"%2C"+centerLng.toFixed(6);
- const src="https://www.openstreetmap.org/export/embed.html?bbox="+west+"%2C"+south+"%2C"+east+"%2C"+north+"&layer=mapnik"+marker;
- if(el.dataset.mapFallbackSrc!==src){
-  el.innerHTML='<iframe title="MyAmin interactive location map" src="'+src+'" loading="eager" referrerpolicy="no-referrer-when-downgrade" allowfullscreen style="display:block;width:100%;height:100%;min-height:330px;border:0;border-radius:18px;background:#e8efe9"></iframe>';
-  el.dataset.mapFallbackSrc=src;
- }
+ if(nearbyMapInstance){try{nearbyMapInstance.remove();}catch(e){}nearbyMapInstance=null;nearbyAminMarkers=[];nearbyCustomerMarker=null;}
+ el.innerHTML='<div style="height:100%;min-height:330px;display:grid;place-items:center;padding:24px;text-align:center;color:#52675c;background:#e8efe9;border-radius:18px">Interactive Leaflet map could not load. Check your internet connection and tap “Use my live location” to retry.</div>';
  window.__myaminMapFallbackActive=true;
 }
 function initNearbyMap(){
  const mapElement=$("nearbyMap");
  if(!mapElement){nearbySetStatus("Map container is missing. Reload MyAmin.in and try again.");return false;}
  if(!window.L){
-  // Show a real OpenStreetMap view immediately; Leaflet replaces it when the library is ready.
-  // This keeps the map visible even when a CDN is slow or the visitor denies GPS permission.
-  const savedPoint=window.nearbyLastCustomerPosition;
-  renderNearbyFallbackMap(savedPoint?.[0]??null,savedPoint?.[1]??null);
+  // Do not use a static iframe: it cannot show both blue and red pins.
+  if(!mapElement.dataset.leafletLoading)mapElement.innerHTML='<div style="height:100%;min-height:330px;display:grid;place-items:center;padding:24px;text-align:center;color:#52675c">Loading interactive Leaflet map…</div>';
+  mapElement.dataset.leafletLoading="1";
   nearbySetStatus("Showing the map while the Leaflet engine loads…");
   if(!window.__myaminLeafletLoadPromise)window.__myaminLeafletLoadPromise=loadNearbyMapLibrary();
   window.__myaminLeafletLoadPromise.then(ok=>{
    window.__myaminLeafletLoadPromise=null;
    if(!ok){
-    const point=nearbyCustomerMarker?.getLatLng?.();
-    renderNearbyFallbackMap(point?.lat??null,point?.lng??null);
-    nearbySetStatus("Interactive map backup is active. Live GPS and Amin directory remain available.");
-    if($("nearby")?.classList.contains("active"))refreshNearbyAmins(point?.lat??null,point?.lng??null);
+    renderNearbyFallbackMap();
+    nearbySetStatus("Leaflet map could not load. Check internet/CDN access and tap Use my live location to retry. Amin profiles remain listed below.");
+    if($("nearby")?.classList.contains("active"))refreshNearbyAmins(window.nearbyLastCustomerPosition?.[0]??null,window.nearbyLastCustomerPosition?.[1]??null);
     return;
    }
    if($("nearby")?.classList.contains("active")){
@@ -2836,9 +2825,13 @@ function stopNearbyLocation(){
  nearbySetStatus(currentLang==="hi"?"लाइव लोकेशन बंद कर दी गई है।":"Live location tracking has been stopped.");
 }
 window.addEventListener("pagehide",stopNearbyLocation);
-function startNearbyMap(){
+async function startNearbyMap(){
  window.__myaminMapStartRequested=true;
  if(!window.isSecureContext){nearbySetStatus("GPS requires HTTPS. Open https://myamin.in directly in Safari.");return;}
+ nearbySetStatus("Loading Leaflet interactive map and requesting your iPad GPS…");
+ const leafletReady=await loadNearbyMapLibrary();
+ if(!leafletReady){nearbySetStatus("Leaflet map could not load. Check internet connection, then tap Use my live location to retry. Amin profiles will still load below.");refreshNearbyAmins();return;}
+ const mapElement=$("nearbyMap");if(mapElement)delete mapElement.dataset.leafletLoading;
  initNearbyMap();
  if(!window.__myaminNearbyAminRefreshTimer){
   window.__myaminNearbyAminRefreshTimer=window.setInterval(()=>{
@@ -2872,7 +2865,7 @@ function startNearbyMap(){
     if(moved>0.1)nearbyMapInstance.panTo([lat,lng],{animate:true,duration:0.4});
    }
   }else{
-   renderNearbyFallbackMap(lat,lng);
+   nearbySetStatus("GPS detected. Waiting for the interactive map to finish loading…");
   }
   const accuracy=Number(pos?.coords?.accuracy);
   nearbySetStatus("Live location detected ✓ Blue pin updated"+(Number.isFinite(accuracy)?" · accuracy about "+Math.round(accuracy)+" m":"")+". Loading nearby approved Amin profiles…");
@@ -2978,7 +2971,7 @@ async function refreshNearbyAmins(userLat=null,userLng=null){
    if(userLat!==null&&userLng!==null){const bounds=L.latLngBounds([[userLat,userLng],...points]);nearbyMapInstance.fitBounds(bounds.pad(.18),{maxZoom:13});}
    else if(points.length){nearbyMapInstance.fitBounds(L.latLngBounds(points).pad(.2),{maxZoom:13});}
   }
-  if(!window.L){const p=userLat!==null&&userLng!==null?[userLat,userLng]:(found.find(x=>x.point)?.point||null);renderNearbyFallbackMap(p?.[0]??null,p?.[1]??null);}
+  if(!window.L&&!mapReady){nearbySetStatus("Amin profiles loaded, but the Leaflet map engine is still loading. Tap Use my live location to retry the map.");}
   nearbySetStatus("Showing "+found.length+" of "+records.length+" approved and active Amin profile(s). Red pins show GPS only when an Amin has shared it; otherwise they show an approximate registered area.");
  }catch(error){
   if(list)list.innerHTML='<div class="nearby-card"><strong>Nearby Amin list could not load.</strong><small>'+safe(error.message||"Please check your connection and try again.")+'</small></div>';
