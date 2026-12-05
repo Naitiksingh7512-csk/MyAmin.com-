@@ -2155,7 +2155,7 @@ function translateDynamic(root){
     if(el.children.length===0){el.textContent=value;return;}
     const directText=[...el.childNodes].filter(n=>n.nodeType===Node.TEXT_NODE&&n.nodeValue.trim());
     if(directText.length===1){
-      const n=directText[0],leading=n.nodeValue.match(/^\\s*/)?.[0]||"",trailing=n.nodeValue.match(/\\s*$/)?.[0]||"";
+      const n=directText[0],leading=n.nodeValue.match(/^\s*/)?.[0]||"",trailing=n.nodeValue.match(/\s*$/)?.[0]||"";
       n.nodeValue=leading+value+trailing;
     }
   });
