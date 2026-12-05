@@ -102,20 +102,16 @@ function initNearbyMap(){
   const initialCenter=window.nearbyLastCustomerPosition||[25.4139,86.1349];
   nearbyMapInstance=L.map(mapElement,{preferCanvas:true,zoomControl:true,scrollWheelZoom:false}).setView(initialCenter,window.nearbyLastCustomerPosition?13:9);
   if(window.nearbyLastCustomerPosition){nearbyCustomerMarker=L.marker(initialCenter,{icon:nearbyCustomerIcon()}).addTo(nearbyMapInstance).bindPopup("<strong>Your live location</strong><br>Red marker");}
-  let primaryLoaded=false,osmAdded=false,thirdAdded=false;
-  const carto=L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png",{subdomains:"abcd",maxZoom:19,attribution:"&copy; OpenStreetMap &copy; CARTO",crossOrigin:true});
-  const osm=L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"&copy; OpenStreetMap",crossOrigin:true});
+  let primaryLoaded=false,hotAdded=false;
+  const osm=L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"&copy; OpenStreetMap contributors",crossOrigin:true});
   const hot=L.tileLayer("https://tile.openstreetmap.fr/hot/{z}/{x}/{y}.png",{maxZoom:19,attribution:"&copy; OpenStreetMap contributors",crossOrigin:true});
-  const addOsmFallback=()=>{if(osmAdded)return;osmAdded=true;osm.addTo(nearbyMapInstance);};
-  carto.on("tileload",()=>{primaryLoaded=true;});
-  carto.on("tileerror",addOsmFallback);
+  const addHotFallback=()=>{if(hotAdded)return;hotAdded=true;hot.addTo(nearbyMapInstance);};
   osm.on("tileload",()=>{primaryLoaded=true;});
-  osm.on("tileerror",()=>{if(thirdAdded)return;thirdAdded=true;hot.addTo(nearbyMapInstance);});
+  osm.on("tileerror",addHotFallback);
   hot.on("tileload",()=>{primaryLoaded=true;});
   hot.on("tileerror",()=>{const p=nearbyCustomerMarker?.getLatLng?.();renderNearbyFallbackMap(p?.lat??null,p?.lng??null);nearbySetStatus("Map tiles are blocked on this network; the interactive backup map is active.");});
-  carto.addTo(nearbyMapInstance);
-  window.setTimeout(()=>{if(!primaryLoaded&&!osmAdded)addOsmFallback();},8000);
-  window.setTimeout(()=>{if(!primaryLoaded&&!thirdAdded){thirdAdded=true;hot.addTo(nearbyMapInstance);}},16000);
+  osm.addTo(nearbyMapInstance);
+  window.setTimeout(()=>{if(!primaryLoaded)addHotFallback();},8000);
   nearbyMapInstance.on("load",()=>nearbyMapInstance.invalidateSize({pan:false}));
  }
  if(!nearbyMapResizeObserver&&"ResizeObserver" in window){
