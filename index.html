@@ -2150,6 +2150,7 @@ function translateDynamic(root){
   if(root.nodeType===1&&root.matches?.("[data-en][data-hi]"))elements.push(root);
   root.querySelectorAll?.("[data-en][data-hi]").forEach(el=>elements.push(el));
   elements.forEach(el=>{
+    if(el.tagName==="H1")return;
     const value=el.getAttribute("data-"+currentLang);
     if(value===null)return;
     if(el.children.length===0){if(el.textContent!==value)el.textContent=value;return;}
