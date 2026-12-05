@@ -2152,11 +2152,11 @@ function translateDynamic(root){
   elements.forEach(el=>{
     const value=el.getAttribute("data-"+currentLang);
     if(value===null)return;
-    if(el.children.length===0){el.textContent=value;return;}
+    if(el.children.length===0){if(el.textContent!==value)el.textContent=value;return;}
     const directText=[...el.childNodes].filter(n=>n.nodeType===Node.TEXT_NODE&&n.nodeValue.trim());
     if(directText.length===1){
       const n=directText[0],leading=n.nodeValue.match(/^\s*/)?.[0]||"",trailing=n.nodeValue.match(/\s*$/)?.[0]||"";
-      n.nodeValue=leading+value+trailing;
+      const next=leading+value+trailing;if(n.nodeValue!==next)n.nodeValue=next;
     }
   });
   const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
@@ -2211,12 +2211,12 @@ function applyLanguage(lang){
   });
   document.querySelectorAll("[data-en][data-hi]").forEach(el=>{
     if(el.tagName==="H1"&&el.id===""){
-      el.innerHTML=lang==="en"?'Find the Right <span>Amin</span> for Your Land.':'अपनी जमीन के लिए सही <span>Amin</span> खोजें।';
+      const headingHtml=lang==="en"?'Find the Right <span>Amin</span> for Your Land.':'अपनी जमीन के लिए सही <span>Amin</span> खोजें।';if(el.innerHTML!==headingHtml)el.innerHTML=headingHtml;
     }else if(el.children.length===0){
-      el.textContent=el.getAttribute("data-"+lang);
+      const next=el.getAttribute("data-"+lang);if(el.textContent!==next)el.textContent=next;
     }else{
       const direct=[...el.childNodes].filter(n=>n.nodeType===Node.TEXT_NODE&&n.nodeValue.trim());
-      if(direct.length===1)direct[0].nodeValue=el.getAttribute("data-"+lang);
+      if(direct.length===1){const next=el.getAttribute("data-"+lang);if(direct[0].nodeValue!==next)direct[0].nodeValue=next;}
     }
   });
   ["unitFrom","unitTo"].forEach(id=>{
