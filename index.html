@@ -2146,16 +2146,37 @@ function collectStaticText(){
 }
 function translateDynamic(root){
   if(!root)return;
+  const elements=[];
+  if(root.nodeType===1&&root.matches?.("[data-en][data-hi]"))elements.push(root);
+  root.querySelectorAll?.("[data-en][data-hi]").forEach(el=>elements.push(el));
+  elements.forEach(el=>{
+    const value=el.getAttribute("data-"+currentLang);
+    if(value===null)return;
+    if(el.children.length===0){el.textContent=value;return;}
+    const directText=[...el.childNodes].filter(n=>n.nodeType===Node.TEXT_NODE&&n.nodeValue.trim());
+    if(directText.length===1){
+      const n=directText[0],leading=n.nodeValue.match(/^\\s*/)?.[0]||"",trailing=n.nodeValue.match(/\\s*$/)?.[0]||"";
+      n.nodeValue=leading+value+trailing;
+    }
+  });
   const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
   let node;
   while((node=walker.nextNode())){
+    if(node.parentElement?.closest("[data-en][data-hi]"))continue;
     const key=node.nodeValue.trim();
     const value=phraseMap[currentLang][key];
-    if(value) node.nodeValue=node.nodeValue.replace(key,value);
+    if(value)node.nodeValue=node.nodeValue.replace(key,value);
   }
-  root.querySelectorAll("[placeholder],[aria-label]").forEach(el=>{
+  const attrSelector="[placeholder],[aria-label]";
+  const attrs=[];
+  if(root.nodeType===1&&root.matches?.(attrSelector))attrs.push(root);
+  root.querySelectorAll?.(attrSelector).forEach(el=>attrs.push(el));
+  attrs.forEach(el=>{
     ["placeholder","aria-label"].forEach(attr=>{
-      const value=phraseMap[currentLang][el.getAttribute(attr)];
+      const original=el.getAttribute("data-i18n-"+attr)||el.getAttribute(attr);
+      if(!el.hasAttribute("data-i18n-"+attr)&&original)el.setAttribute("data-i18n-"+attr,original);
+      const key=el.getAttribute("data-i18n-"+attr);
+      const value=phraseMap[currentLang][key];
       if(value)el.setAttribute(attr,value);
     });
   });
@@ -2170,64 +2191,95 @@ function syncCalculatorLanguage(lang){
   if($("unitMode"))renderLandUnits();
 }
 function applyLanguage(lang){
+  lang=lang==="hi"?"hi":"en";
   currentLang=lang;
   document.documentElement.lang=lang;
+  try{localStorage.setItem("myamin_language",lang);}catch(e){}
+  // Apply the language to the page first; optional data refreshes must never block the switch.
   staticTextNodes.forEach(item=>{
+    if(!item.node?.isConnected)return;
     const translated=phraseMap[lang][item.original];
     if(translated)item.node.nodeValue=item.leading+translated+item.trailing;
   });
   staticAttrs.forEach(item=>{
+    if(!item.el?.isConnected)return;
     const translated=phraseMap[lang][item.original];
     if(translated)item.el.setAttribute(item.attr,translated);
   });
-  document.querySelectorAll("[data-en-placeholder][data-hi-placeholder]").forEach(el=>{el.placeholder=el.getAttribute("data-"+lang+"-placeholder")||"";});
-  document.querySelectorAll("[data-en][data-hi]").forEach(el=>{
-    if(el.tagName==="H1") {
-      el.innerHTML=lang==="en"?'Find the Right <span>Amin</span> for Your Land.':'अपनी जमीन के लिए सही <span>Amin</span> खोजें।';
-    } else if(el.children.length===0) el.textContent=el.dataset[lang];
+  document.querySelectorAll("[data-en-placeholder][data-hi-placeholder]").forEach(el=>{
+    el.placeholder=el.getAttribute("data-"+lang+"-placeholder")||"";
   });
-  // Keep calculator option labels explicitly synchronized with the selected language.
+  document.querySelectorAll("[data-en][data-hi]").forEach(el=>{
+    if(el.tagName==="H1"&&el.id===""){
+      el.innerHTML=lang==="en"?'Find the Right <span>Amin</span> for Your Land.':'अपनी जमीन के लिए सही <span>Amin</span> खोजें।';
+    }else if(el.children.length===0){
+      el.textContent=el.getAttribute("data-"+lang);
+    }else{
+      const direct=[...el.childNodes].filter(n=>n.nodeType===Node.TEXT_NODE&&n.nodeValue.trim());
+      if(direct.length===1)direct[0].nodeValue=el.getAttribute("data-"+lang);
+    }
+  });
   ["unitFrom","unitTo"].forEach(id=>{
     const select=$(id);
-    if(select) Array.from(select.options).forEach(option=>{
+    if(select)Array.from(select.options).forEach(option=>{
       const label=option.getAttribute("data-"+lang);
-      if(label!==null) option.textContent=label;
+      if(label!==null)option.textContent=label;
     });
   });
   const states=$("aminState");
-  if(states) Array.from(states.options).forEach((o,i)=>{if(i>0){o.value=["Bihar","Jharkhand","Uttar Pradesh","West Bengal"][i-1];o.textContent=lang==="hi"?["बिहार","झारखंड","उत्तर प्रदेश","पश्चिम बंगाल"][i-1]:o.value;}});
+  if(states)Array.from(states.options).forEach((o,i)=>{
+    if(i>0){o.value=["Bihar","Jharkhand","Uttar Pradesh","West Bengal"][i-1];o.textContent=lang==="hi"?["बिहार","झारखंड","उत्तर प्रदेश","पश्चिम बंगाल"][i-1]:o.value;}
+  });
   const portalSearch=$("portalSearch");
-  if(portalSearch) portalSearch.placeholder=lang==="en"?"Search state or portal…":"राज्य या पोर्टल खोजें…";
-  $("languageBtn").textContent=lang==="en"?"हिंदी | English":"English | हिंदी";
-  $("siteSearch").placeholder=lang==="en"?"Search services or Profile ID…":"सेवाएँ या प्रोफ़ाइल ID खोजें…";
-  renderSmartSearch();
-  $("navLoginBtn").textContent=lang==="en"?"Login":"लॉगिन";
-  renderPortals();
-  if($("unitValue"))calculate();
-  loadAmins();
-  refreshBookings();
-  updateBookingUser();
-  refreshAminMenuProfile();
-  translateDynamic(document.getElementById("statePortals"));
-  translateDynamic(document.getElementById("aminResults"));
+  if(portalSearch)portalSearch.placeholder=lang==="en"?"Search state or portal…":"राज्य या पोर्टल खोजें…";
+  const languageButton=$("languageBtn");
+  if(languageButton){
+    languageButton.textContent=lang==="en"?"हिंदी | English":"English | हिंदी";
+    languageButton.setAttribute("aria-label",lang==="en"?"Change website language to Hindi":"वेबसाइट की भाषा English करें");
+    languageButton.setAttribute("aria-pressed",lang==="hi"?"true":"false");
+  }
+  const siteSearch=$("siteSearch");
+  if(siteSearch)siteSearch.placeholder=lang==="en"?"Search services or Profile ID…":"सेवाएँ या प्रोफ़ाइल ID खोजें…";
+  const navLogin=$("navLoginBtn");
+  if(navLogin)navLogin.textContent=lang==="en"?"Login":"लॉगिन";
+  // Dynamic sections are translated independently so a failing data request cannot stop the UI switch.
   translateDynamic(document.body);
-  // Re-apply calculator labels after global phrase translation to prevent language reversal.
   syncCalculatorLanguage(lang);
   if($("unitValue"))calculate();
+  const safeRefresh=fn=>{try{const result=fn();if(result?.catch)result.catch(err=>console.warn("Language refresh:",err));}catch(err){console.warn("Language refresh:",err);}};
+  safeRefresh(renderSmartSearch);
+  safeRefresh(renderPortals);
+  safeRefresh(loadAmins);
+  safeRefresh(refreshBookings);
+  safeRefresh(updateBookingUser);
+  safeRefresh(refreshAminMenuProfile);
 }
 window.toggleMyAminLanguage=function(){
-  applyLanguage(currentLang==="en"?"hi":"en");
-  try{localStorage.setItem("myamin_language",currentLang);}catch(e){}
+  const next=currentLang==="en"?"hi":"en";
+  applyLanguage(next);
 };
-$("languageBtn").onclick=window.toggleMyAminLanguage;
-$("languageBtn").setAttribute("aria-label","Change website language");
-$("languageBtn").setAttribute("aria-live","polite");
+const languageButton=$("languageBtn");
+if(languageButton){
+  languageButton.addEventListener("click",event=>{
+    event.preventDefault();
+    event.stopPropagation();
+    window.toggleMyAminLanguage();
+  });
+  languageButton.setAttribute("aria-label","Change website language");
+  languageButton.setAttribute("aria-live","polite");
+}
 collectStaticText();
-// Apply the saved language on first load as well as on manual language changes.
-// This keeps registration labels, placeholders and static page text consistent after refresh.
 applyLanguage(currentLang);
 refreshAminMenuProfile();
+const languageContentObserver=new MutationObserver(records=>{
+  if(!records.some(record=>record.addedNodes.length))return;
+  records.forEach(record=>record.addedNodes.forEach(node=>{
+    if(node.nodeType===Node.ELEMENT_NODE||node.nodeType===Node.TEXT_NODE)translateDynamic(node);
+  }));
+});
+languageContentObserver.observe(document.body,{childList:true,subtree:true});
 
+/* Customer login */
 /* Customer login */
 $("loginForm").addEventListener("submit",e=>{
   e.preventDefault();
