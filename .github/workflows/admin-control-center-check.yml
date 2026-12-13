@@ -4,6 +4,10 @@ on:
   pull_request:
     branches: [main]
     paths:
+      - "index.html"
+      - "amin-control-center.html"
+      - "nearby-map.js"
+      - "scripts/check-js-syntax.mjs"
       - "admin-command-center.js"
       - "ma-control-9f2c7a61b4e8.html"
       - "supabase/functions/owner-control-center/**"
@@ -11,6 +15,10 @@ on:
   push:
     branches: [main, admin-control-center-staging]
     paths:
+      - "index.html"
+      - "amin-control-center.html"
+      - "nearby-map.js"
+      - "scripts/check-js-syntax.mjs"
       - "admin-command-center.js"
       - "ma-control-9f2c7a61b4e8.html"
       - "supabase/functions/owner-control-center/**"
