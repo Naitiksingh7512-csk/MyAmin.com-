@@ -101,7 +101,8 @@ function initNearbyMap(){
   if(window.__myaminMapFallbackActive){mapElement.innerHTML="";delete mapElement.dataset.mapFallbackSrc;window.__myaminMapFallbackActive=false;}
   const initialCenter=window.nearbyLastCustomerPosition||[25.4139,86.1349];
   nearbyMapInstance=L.map(mapElement,{preferCanvas:true,zoomControl:true,scrollWheelZoom:false}).setView(initialCenter,window.nearbyLastCustomerPosition?13:9);
-  if(window.nearbyLastCustomerPosition){nearbyCustomerMarker=L.marker(initialCenter,{icon:nearbyCustomerIcon()}).addTo(nearbyMapInstance).bindPopup("<strong>Your live location</strong><br>Red marker");}
+  if(window.nearbyLastCustomerPosition){nearbyCustomerMarker=L.marker(initialCenter,{icon:nearbyCustomerIcon(),title:"Your live location",zIndexOffset:1000}).addTo(nearbyMapInstance).bindPopup("<strong>Your live location</strong><br>Red marker");}
+  window.__myaminNearbyMapReady=true;
   let primaryLoaded=false,hotAdded=false;
   const osm=L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"&copy; OpenStreetMap contributors",crossOrigin:true});
   const hot=L.tileLayer("https://tile.openstreetmap.fr/hot/{z}/{x}/{y}.png",{maxZoom:19,attribution:"&copy; OpenStreetMap contributors",crossOrigin:true});
@@ -154,7 +155,7 @@ function startNearbyMap(){
    if(nearbyCustomerMarker){
     nearbyCustomerMarker.setLatLng([lat,lng]);
    }else{
-    nearbyCustomerMarker=L.marker([lat,lng],{icon:nearbyCustomerIcon(),title:"Your live location"}).addTo(nearbyMapInstance);
+    nearbyCustomerMarker=L.marker([lat,lng],{icon:nearbyCustomerIcon(),title:"Your live location",zIndexOffset:1000}).addTo(nearbyMapInstance);
    }
    nearbyCustomerMarker.bindPopup("<strong>Your live location</strong><br>Red marker");
    if(!old)nearbyMapInstance.setView([lat,lng],15);
@@ -264,8 +265,13 @@ async function refreshNearbyAmins(userLat=null,userLng=null){
   }).join("")||'<div class="nearby-card"><strong>Could not locate Amin areas.</strong><small>Profiles need a recognizable village/city and district so the map can estimate their area.</small></div>';
   if(window.L&&nearbyMapInstance){
    const points=found.filter(x=>x.point).map(x=>x.point);
-   if(userLat!==null&&userLng!==null){const bounds=L.latLngBounds([[userLat,userLng],...points]);nearbyMapInstance.fitBounds(bounds.pad(.18),{maxZoom:13});}
-   else if(points.length){nearbyMapInstance.fitBounds(L.latLngBounds(points).pad(.2),{maxZoom:13});}
+   const liveUserPoint=(userLat!==null&&userLng!==null)?[Number(userLat),Number(userLng)]:(Array.isArray(window.nearbyLastCustomerPosition)?window.nearbyLastCustomerPosition:null);
+   if(liveUserPoint&&liveUserPoint.every(Number.isFinite)){
+    if(!nearbyCustomerMarker)nearbyCustomerMarker=L.marker(liveUserPoint,{icon:nearbyCustomerIcon(),title:"Your live location",zIndexOffset:1000}).addTo(nearbyMapInstance);
+    else nearbyCustomerMarker.setLatLng(liveUserPoint);
+    nearbyCustomerMarker.bindPopup("<strong>Your live location</strong><br>Red marker");
+    const bounds=L.latLngBounds([liveUserPoint,...points]);nearbyMapInstance.fitBounds(bounds.pad(.18),{maxZoom:13});
+   }else if(points.length){nearbyMapInstance.fitBounds(L.latLngBounds(points).pad(.2),{maxZoom:13});}
   }
   if(!window.L&&!mapReady){nearbySetStatus("Amin profiles loaded, but the Leaflet map engine is still loading. Tap Use my live location to retry the map.");}
   nearbySetStatus("Showing "+found.length+" of "+records.length+" approved and active Amin profile(s). Blue pins show GPS only when an Amin has shared it; otherwise they show an approximate registered area.");
