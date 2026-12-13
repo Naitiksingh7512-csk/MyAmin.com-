@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#073f30"><meta name="robots" content="noindex,nofollow">
+<title>Amin Administration | MyAmin.in</title>
+<link rel="icon" href="assets/myamin-favicon.svg" type="image/svg+xml">
+<style>
+:root{--green:#0b684d;--deep:#073f30;--gold:#e6b84c;--ink:#17352b;--muted:#6d7f77;--line:#e1eae5;--paper:#f4f8f5;--white:#fff;--red:#b42318;--blue:#2364bd}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}button,input,textarea,select{font:inherit}button,a{touch-action:manipulation}.top{background:linear-gradient(115deg,#052f25,#0b684d 68%,#123f32);color:#fff;padding:16px max(16px,calc((100vw - 1180px)/2));display:flex;align-items:center;justify-content:space-between;gap:14px;position:sticky;top:0;z-index:10;box-shadow:0 8px 26px #092f251f}.brand{display:flex;align-items:center;gap:12px;min-width:0}.brand img{width:136px;height:44px;object-fit:contain;background:#fff;border-radius:9px;padding:4px}.brand strong{display:block;font-size:18px;line-height:1.2}.brand small{display:block;color:#d9eee4;font-size:12px}.top-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.wrap{max-width:1180px;margin:auto;padding:22px 16px 50px}.hero{background:linear-gradient(125deg,#fff,#eef8f1);border:1px solid var(--line);border-radius:20px;padding:22px;margin-bottom:18px;display:flex;align-items:center;justify-content:space-between;gap:20px}.hero h1{margin:0 0 5px;font-size:clamp(24px,4vw,34px)}.hero p{margin:0;color:var(--muted)}.pill{display:inline-flex;padding:5px 10px;border-radius:30px;background:#e3f4e9;color:#14613f;font-size:12px;font-weight:800}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:16px 0}.stat{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px}.stat strong{display:block;font-size:28px;color:var(--green)}.stat small{color:var(--muted)}.layout{display:grid;grid-template-columns:230px minmax(0,1fr);gap:16px;align-items:start}.side,.panel,.login-card{background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:0 6px 20px #123c2810}.side{padding:10px;position:sticky;top:92px}.nav{display:flex;flex-direction:column;gap:5px}.nav button{border:0;background:transparent;text-align:left;padding:12px;border-radius:11px;color:#345348;font-weight:700;cursor:pointer}.nav button.active,.nav button:hover{background:#e9f5ed;color:#075d43}.panel{padding:20px;min-width:0}.panel h2{margin:0 0 5px;font-size:22px}.sub{color:var(--muted);margin:0 0 16px}.tab{display:none}.tab.active{display:block}.btn{border:0;border-radius:11px;padding:11px 15px;background:var(--green);color:#fff;font-weight:800;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:7px}.btn:disabled{opacity:.55;cursor:wait}.btn.outline{background:#fff;color:var(--green);border:1px solid #b9d6c8}.btn.gold{background:#e8bb50;color:#243b2d}.btn.red{background:#a82a24}.btn.small{padding:7px 10px;font-size:12px}.field{display:flex;flex-direction:column;gap:5px;margin:10px 0}.field label{font-weight:750;font-size:13px}.field input,.field textarea,.field select{width:100%;padding:11px 12px;border:1px solid #ccdcd2;border-radius:10px;background:#fff;color:var(--ink);min-width:0}.field textarea{min-height:90px;resize:vertical}.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px}.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.notice{padding:12px 14px;background:#f0f7f2;border:1px solid #d8e9de;border-radius:12px;color:#385849;margin:12px 0}.notice.error{background:#fff1f0;border-color:#ffd2cf;color:#8b211a}.notice.success{background:#edfbf1;border-color:#c9ebd3;color:#155e35}.list{display:flex;flex-direction:column;gap:10px}.item{padding:14px;border:1px solid var(--line);border-radius:13px;background:#fff}.item-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}.item strong{font-weight:850}.muted{color:var(--muted);font-size:13px}.avatar{width:76px;height:76px;border-radius:50%;object-fit:cover;background:#e7efe9;border:3px solid #fff;box-shadow:0 0 0 1px var(--line)}.profile-head{display:flex;gap:15px;align-items:center;margin-bottom:14px}.profile-head h3{margin:0}.tag{display:inline-block;padding:4px 8px;border-radius:20px;background:#eef4f0;font-size:11px;font-weight:800}.notification.unread{border-left:4px solid var(--gold);background:#fffdf6}.notification.read{opacity:.78}.booking-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}.booking-actions select{padding:8px;border:1px solid var(--line);border-radius:9px}.empty{padding:24px;text-align:center;color:var(--muted);border:1px dashed #cbd9d0;border-radius:13px}.login-wrap{max-width:480px;margin:5vh auto;padding:18px}.login-card{padding:24px}.login-card h1{margin:0 0 4px}.login-card .btn{width:100%;margin-top:8px}.hidden{display:none!important}.foot{padding:18px;text-align:center;color:var(--muted);font-size:12px}.profile-tools{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.divider{height:1px;background:var(--line);margin:18px 0}.message-list{max-height:250px;overflow:auto;display:flex;flex-direction:column;gap:7px;padding:8px;background:#f7faf8;border-radius:10px}.message{padding:8px 10px;border-radius:10px;background:#fff;max-width:90%;border:1px solid var(--line)}.message.mine{align-self:flex-end;background:#e7f5ec}.message-form{display:flex;gap:7px;margin-top:8px}.message-form input{flex:1;min-width:0;padding:9px;border:1px solid var(--line);border-radius:9px}
+@media(max-width:800px){.layout{grid-template-columns:1fr}.side{position:static;overflow:auto}.nav{flex-direction:row;min-width:max-content}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.top{padding:12px 14px}.brand img{width:98px;height:38px}.brand strong{font-size:15px}.hero{align-items:flex-start;flex-direction:column}.panel{padding:15px}}
+@media(max-width:480px){.form-grid{grid-template-columns:1fr}.top-actions .btn{padding:8px 10px;font-size:12px}.brand small{font-size:10px}.grid{gap:8px}.stat{padding:12px}.stat strong{font-size:24px}}
+</style>
+</head>
+<body>
+<header class="top">
+ <div class="brand"><img src="assets/myamin-logo.svg" alt="MyAmin logo"><div><strong>Amin Administration</strong><small>MyAmin.in · Professional Control Center</small></div></div>
+ <div class="top-actions"><a class="btn outline small" href="./index.html">← Back to MyAmin</a><button class="btn outline small hidden" id="logoutBtn" type="button">Sign out</button></div>
+</header>
+<main id="loginView" class="login-wrap">
+ <section class="login-card">
+  <span class="pill">SECURE AMIN ACCESS</span><h1>Amin Control Center</h1><p class="sub">Use your saved Passkey (Touch ID / Face ID / device PIN), or sign in with your registered email and password.</p>
+  <button class="btn gold" id="passkeyLogin" type="button">⌁ Continue with Passkey / Biometrics</button>
+  <div id="loginMessage" class="notice hidden" role="status"></div>
+  <div class="divider"></div>
+  <form id="passwordLogin">
+   <div class="field"><label for="email">Registered Amin email</label><input id="email" type="email" autocomplete="username" required></div>
+   <div class="field"><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" minlength="8" required></div>
+   <button class="btn" type="submit">Sign in with Password</button>
+   <button class="btn outline" id="forgotPassword" type="button">Forgot password? Send reset email</button>
+  </form>
+  <p class="muted">Passkey setup is optional. First sign in with your existing Amin account, then add a Passkey in Security. The password remains available as a fallback.</p>
+ </section>
+</main>
+<main id="dashboardView" class="wrap hidden">
+ <section class="hero"><div><span class="pill" id="approvalBadge">Amin account</span><h1 id="welcomeTitle">Welcome</h1><p id="welcomeSub">Your work, profile, bookings and notifications — in one place.</p></div><div class="profile-tools"><img id="heroPhoto" class="avatar" alt="Amin profile photo"><div><strong id="heroName"></strong><div class="muted" id="heroUid"></div></div></div></section>
+ <div class="grid">
+  <div class="stat"><strong id="statPending">0</strong><small>New / Pending requests</small></div>
+  <div class="stat"><strong id="statActive">0</strong><small>Active work</small></div>
+  <div class="stat"><strong id="statCompleted">0</strong><small>Completed work</small></div>
+  <div class="stat"><strong id="statUnread">0</strong><small>Unread notifications</small></div>
+ </div>
+ <div class="layout">
+  <aside class="side"><nav class="nav" id="nav">
+   <button class="active" data-tab="overview">⌂ Overview</button><button data-tab="profile">◉ My Profile</button><button data-tab="bookings">▤ Booking Requests</button><button data-tab="notifications">♢ Notification Center <span id="navUnread"></span></button><button data-tab="messages">✉ Messages</button><button data-tab="payments">₹ Payments</button><button data-tab="location">⌖ Live Location</button><button data-tab="security">⌑ Security & Passkeys</button>
+  </nav></aside>
+  <section class="panel">
+   <div class="tab active" id="tab-overview"><h2>Dashboard Overview</h2><p class="sub">Your Amin account activity and quick actions.</p><div class="notice" id="overviewStatus">Loading your account…</div><div class="row"><button class="btn" data-goto="bookings">View booking requests</button><button class="btn outline" data-goto="notifications">Open notifications</button><button class="btn outline" data-goto="profile">Edit my profile</button></div><div class="divider"></div><h3>Recent activity</h3><div id="recentActivity" class="list"></div></div>
+   <div class="tab" id="tab-profile"><h2>My Amin Profile</h2><p class="sub">Update your public profile details. Your Amin ID and approval status remain protected.</p><div class="profile-head"><img id="profilePhoto" class="avatar" alt="Profile photo"><div><strong id="profileDisplayName"></strong><div class="muted" id="profileUid"></div><div class="tag" id="profileStatus"></div></div></div>
+    <div class="field"><label for="photoFile">Profile picture (JPG, PNG or WebP · max 5 MB)</label><input id="photoFile" type="file" accept="image/jpeg,image/png,image/webp"></div>
+    <form id="profileForm"><div class="form-grid">
+     <div class="field"><label for="displayName">Full name</label><input id="displayName" maxlength="100" required></div><div class="field"><label for="phone">Mobile number</label><input id="phone" maxlength="18"></div>
+     <div class="field"><label for="whatsapp">WhatsApp number</label><input id="whatsapp" maxlength="18"></div><div class="field"><label for="businessReference">Business / reference</label><input id="businessReference" maxlength="120"></div>
+     <div class="field"><label for="state">State</label><input id="state" maxlength="80" required></div><div class="field"><label for="district">District</label><input id="district" maxlength="80" required></div>
+     <div class="field"><label for="place">Village / City</label><input id="place" maxlength="100" required></div><div class="field"><label for="upiId">UPI ID (optional)</label><input id="upiId" maxlength="120" placeholder="name@bank"></div>
+     <div class="field"><label for="instagram">Instagram URL</label><input id="instagram" type="url" maxlength="300" placeholder="https://instagram.com/…"></div><div class="field"><label for="facebook">Facebook URL</label><input id="facebook" type="url" maxlength="300" placeholder="https://facebook.com/…"></div>
+     <div class="field"><label for="youtube">YouTube URL</label><input id="youtube" type="url" maxlength="300" placeholder="https://youtube.com/@…"></div><div class="field"><label for="qrFile">UPI QR image (optional · max 3 MB)</label><input id="qrFile" type="file" accept="image/jpeg,image/png,image/webp"></div>
+    </div><div class="field"><label for="services">Services (comma separated)</label><input id="services" maxlength="1000"></div><div class="field"><label for="experience">Experience / introduction</label><textarea id="experience" maxlength="2000"></textarea></div><button class="btn" type="submit">Save Profile Changes</button><div id="profileMessage" class="notice hidden"></div></form>
+    <div id="qrPreviewWrap" class="notice hidden"><strong>Current payment QR</strong><br><img id="qrPreview" alt="UPI QR" style="width:130px;height:130px;object-fit:contain"></div>
+   </div>
+   <div class="tab" id="tab-bookings"><h2>Booking Requests & Work</h2><p class="sub">Review customer requests and update your work status.</p><div id="bookingList" class="list"><div class="empty">Loading bookings…</div></div></div>
+   <div class="tab" id="tab-notifications"><div class="item-head"><div><h2>Notification Center</h2><p class="sub">New booking requests, booking updates and Admin notices.</p></div><button class="btn outline small" id="markAllRead">Mark all read</button></div><div id="notificationList" class="list"><div class="empty">Loading notifications…</div></div></div>
+   <div class="tab" id="tab-messages"><h2>Customer Messages</h2><p class="sub">Select a booking to view and reply to its conversation.</p><div class="field"><label for="messageBooking">Booking</label><select id="messageBooking"><option value="">Choose a booking</option></select></div><div id="messageList" class="message-list"><div class="muted">Choose a booking to load messages.</div></div><form id="messageForm" class="message-form"><input id="messageText" maxlength="2000" placeholder="Write a message…" required><button class="btn small" type="submit">Send</button></form><div id="messageStatus" class="muted"></div></div>
+   <div class="tab" id="tab-payments"><h2>Payments & Requests</h2><p class="sub">Review payment requests and payment records linked to your work.</p><div id="paymentList" class="list"><div class="empty">Loading payment records…</div></div></div>
+   <div class="tab" id="tab-location"><h2>Live Amin Location</h2><p class="sub">Share your current GPS location with customers. Sharing is optional and stops when you turn it off or close this page.</p><div class="notice" id="locationStatus">Location is currently not being shared.</div><div class="row"><button class="btn" id="startLocation">⌖ Start live location sharing</button><button class="btn outline" id="stopLocation">Stop sharing</button></div><p class="muted">Your location is shared only after you press Start and allow browser location access. Approximate registered area remains available if GPS is off.</p></div>
+   <div class="tab" id="tab-security"><h2>Security & Passkeys</h2><p class="sub">Set up a Passkey once to sign in using Touch ID, Face ID or your device passcode. Keep your password as a recovery option.</p><div class="notice" id="securityStatus">Checking passkeys…</div><div class="row"><button class="btn gold" id="addPasskey">＋ Set up Passkey / Biometrics</button><button class="btn outline" id="refreshPasskeys">Refresh passkeys</button></div><div id="passkeyList" class="list" style="margin-top:12px"></div><div class="divider"></div><h3>Change password (optional)</h3><form id="changePasswordForm"><div class="field"><label for="newPassword">New password (at least 8 characters)</label><input id="newPassword" type="password" minlength="8" maxlength="72" autocomplete="new-password"></div><button class="btn outline" type="submit">Update password</button></form><p class="muted">If you forget your password, use the reset link sent to your registered email. Do not share your password or OTP with anyone.</p></div>
+  </section>
+ </div>
+ <div class="foot">MyAmin.in · Amin Administration · Your profile and bookings are protected by your signed-in account.</div>
+</main>
+<script type="module">
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.105.0";
+const SUPABASE_URL="https://cxchbvygydfrtkdmkmpa.supabase.co";
+const SUPABASE_KEY="sb_publishable_2xA7HmAgyn6Sr_kdpeTNZA_XIGBpZ-l";
+const supabase=createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,experimental:{passkey:true}}});
+const $=id=>document.getElementById(id);
+const esc=value=>String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const show=(id,msg,type="")=>{const el=$(id);if(!el)return;el.textContent=msg;el.className="notice"+(type?" "+type:"");el.classList.remove("hidden");};
+const hide=id=>$(id)?.classList.add("hidden");
+let user=null,profile=null,bookings=[],notifications=[],realtime=null,locationWatch=null,passkeys=[];
+function setTab(name){document.querySelectorAll(".tab").forEach(el=>el.classList.toggle("active",el.id==="tab-"+name));document.querySelectorAll("#nav button").forEach(el=>el.classList.toggle("active",el.dataset.tab===name));}
+document.querySelectorAll("#nav button").forEach(b=>b.addEventListener("click",()=>setTab(b.dataset.tab)));
+document.querySelectorAll("[data-goto]").forEach(b=>b.addEventListener("click",()=>setTab(b.dataset.goto)));
+function showLogin(message=""){ $("loginView").classList.remove("hidden");$("dashboardView").classList.add("hidden");$("logoutBtn").classList.add("hidden");if(message)show("loginMessage",message,"error");}
+function showDashboard(){ $("loginView").classList.add("hidden");$("dashboardView").classList.remove("hidden");$("logoutBtn").classList.remove("hidden"); }
+async function loadIdentity(){
+ const {data:{user:current},error}=await supabase.auth.getUser();if(error)throw error;if(!current)throw new Error("Please sign in.");
+ const {data:amin,error:aminError}=await supabase.from("amin_profiles").select("*").eq("user_id",current.id).maybeSingle();
+ if(aminError)throw aminError;if(!amin)throw new Error("This signed-in account does not have an Amin profile. Sign in with the email used for Amin registration.");
+ if(amin.account_status!=="active")throw new Error("Your Amin account is inactive. Please contact MyAmin support.");
+ user=current;profile=amin;showDashboard();fillProfile();await Promise.all([loadBookings(),loadNotifications(),loadPayments(),loadPasskeys()]);
+ subscribeNotifications();updateStats();$("overviewStatus").textContent="Your Amin account is connected to MyAmin Supabase. Profile ID: "+profile.profile_uid+".";
+}
+function fillProfile(){
+ $("welcomeTitle").textContent="Welcome, "+profile.display_name;$("welcomeSub").textContent="Your work, profile, bookings and notifications — in one place.";
+ $("heroName").textContent=profile.display_name;$("heroUid").textContent=profile.profile_uid;$("approvalBadge").textContent=profile.approval_status==="approved"?"Approved Amin":"Application: "+profile.approval_status;
+ $("profileDisplayName").textContent=profile.display_name;$("profileUid").textContent="Profile ID: "+profile.profile_uid;$("profileStatus").textContent=profile.approval_status+" · "+profile.account_status;
+ ["heroPhoto","profilePhoto"].forEach(id=>{const el=$(id);if(profile.photo_path){el.src=profile.photo_path;el.classList.remove("hidden");}else{el.src="assets/myamin-home-icon.svg";}});
+ $("displayName").value=profile.display_name||"";$("phone").value=profile.phone||"";$("whatsapp").value=profile.whatsapp||"";$("businessReference").value=profile.business_reference||"";
+ $("state").value=profile.state||"";$("district").value=profile.district||"";$("place").value=profile.place||"";$("upiId").value=profile.upi_id||"";
+ $("instagram").value=profile.instagram_url||"";$("facebook").value=profile.facebook_url||"";$("youtube").value=profile.youtube_url||"";
+ $("services").value=(profile.services||[]).join(", ");$("experience").value=profile.experience||"";
+ if(profile.upi_qr_path){$("qrPreview").src=profile.upi_qr_path;$("qrPreviewWrap").classList.remove("hidden");}
+}
+async function uploadImage(file,folder,maxBytes){
+ if(!file)return null;if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>maxBytes)throw new Error("Choose a JPG, PNG or WebP image within the size limit.");
+ const ext=(file.name.split(".").pop()||"jpg").toLowerCase().replace(/[^a-z0-9]/g,"");
+ const path=user.id+"/"+folder+"/"+crypto.randomUUID()+"."+ext;
+ const {error}=await supabase.storage.from("amin-assets").upload(path,file,{upsert:false,contentType:file.type,cacheControl:"3600"});if(error)throw error;
+ return supabase.storage.from("amin-assets").getPublicUrl(path).data.publicUrl;
+}
+$("profileForm").addEventListener("submit",async e=>{
+ e.preventDefault();const btn=e.submitter;btn.disabled=true;
+ try{
+  const patch={display_name:$("displayName").value.trim(),phone:$("phone").value.trim(),whatsapp:$("whatsapp").value.trim()||null,business_reference:$("businessReference").value.trim()||null,state:$("state").value.trim(),district:$("district").value.trim(),place:$("place").value.trim(),upi_id:$("upiId").value.trim()||null,instagram_url:$("instagram").value.trim()||null,facebook_url:$("facebook").value.trim()||null,youtube_url:$("youtube").value.trim()||null,services:$("services").value.split(",").map(x=>x.trim()).filter(Boolean).slice(0,20),experience:$("experience").value.trim(),updated_at:new Date().toISOString()};
+  const photo=await uploadImage($("photoFile").files[0],"profile",5*1024*1024);if(photo)patch.photo_path=photo;
+  const qr=await uploadImage($("qrFile").files[0],"upi-qr",3*1024*1024);if(qr)patch.upi_qr_path=qr;
+  const {data,error}=await supabase.from("amin_profiles").update(patch).eq("user_id",user.id).select("*").single();if(error)throw error;
+  profile=data;const {error:profileError}=await supabase.from("user_profiles").update({full_name:profile.display_name,phone:profile.phone,district:profile.district,photo_url:profile.photo_path,updated_at:new Date().toISOString()}).eq("id",user.id);if(profileError)console.warn("Linked account profile did not update:",profileError.message);
+  fillProfile();show("profileMessage","Profile changes saved successfully.","success");$("photoFile").value="";$("qrFile").value="";
+ }catch(error){show("profileMessage",error.message||"Could not save profile.","error");}finally{btn.disabled=false;}
+});
+function updateStats(){
+ const pending=bookings.filter(b=>b.status==="pending").length,active=bookings.filter(b=>["confirmed","in_progress"].includes(b.status)).length,done=bookings.filter(b=>b.status==="completed").length;
+ $("statPending").textContent=pending;$("statActive").textContent=active;$("statCompleted").textContent=done;
+ const unread=notifications.filter(n=>!n.read_at).length;$("statUnread").textContent=unread;$("navUnread").textContent=unread?"("+unread+")":"";
+}
+async function loadBookings(){
+ const {data,error}=await supabase.from("bookings").select("id,customer_user_id,amin_user_id,service,state,district,place,preferred_date,preferred_time,details,status,confirmed_date,confirmed_time,created_at,service_amount,completed_at").eq("amin_user_id",user.id).order("created_at",{ascending:false});
+ if(error)throw error;bookings=data||[];
+ const ids=[...new Set(bookings.map(b=>b.customer_user_id).filter(Boolean))];let customers={};
+ if(ids.length){const {data:rows}=await supabase.from("user_profiles").select("id,full_name,phone").in("id",ids);(rows||[]).forEach(x=>customers[x.id]=x);}
+ bookings=bookings.map(b=>({...b,customer:customers[b.customer_user_id]||{}}));
+ renderBookings();renderRecent();populateMessageBookings();updateStats();
+}
+function renderBookings(){
+ const box=$("bookingList");if(!bookings.length){box.innerHTML='<div class="empty">No booking requests have been assigned to you yet.</div>';return;}
+ box.innerHTML=bookings.map(b=>'<article class="item"><div class="item-head"><div><strong>'+esc(b.service||"Service request")+'</strong><div class="muted">'+esc(b.customer.full_name||"Customer")+' · '+esc(b.customer.phone||"")+'</div><div class="muted">'+esc([b.place,b.district,b.state].filter(Boolean).join(", "))+'</div></div><span class="tag">'+esc(b.status)+'</span></div><p class="muted">Preferred: '+esc(b.preferred_date||"—")+' '+esc(b.preferred_time||"")+' · Requested '+esc(new Date(b.created_at).toLocaleString())+'</p><p>'+esc(b.details||"No extra details.")+'</p><div class="booking-actions"><select data-status-for="'+esc(b.id)+'"><option value="pending">Pending</option><option value="confirmed">Confirmed</option><option value="in_progress">In progress</option><option value="completed">Completed</option><option value="cancelled">Cancelled</option></select><button class="btn small" data-save-status="'+esc(b.id)+'">Update status</button><button class="btn outline small" data-open-message="'+esc(b.id)+'">Message customer</button></div></article>').join("");
+ box.querySelectorAll("[data-status-for]").forEach(el=>el.value=bookings.find(b=>b.id===el.dataset.statusFor)?.status||"pending");
+ box.querySelectorAll("[data-save-status]").forEach(btn=>btn.addEventListener("click",async()=>{
+  const id=btn.dataset.saveStatus,status=box.querySelector('[data-status-for="'+id+'"]').value;btn.disabled=true;
+  try{const patch={status,updated_at:new Date().toISOString()};if(status==="confirmed"){patch.confirmed_date=new Date().toISOString().slice(0,10);}if(status==="completed")patch.completed_at=new Date().toISOString();
+   const {error}=await supabase.from("bookings").update(patch).eq("id",id).eq("amin_user_id",user.id);if(error)throw error;await loadBookings();await loadNotifications();
+  }catch(error){alert("Booking update failed: "+error.message);}finally{btn.disabled=false;}
+ }));
+ box.querySelectorAll("[data-open-message]").forEach(btn=>btn.addEventListener("click",()=>{$("messageBooking").value=btn.dataset.openMessage;setTab("messages");loadMessages();}));
+}
+function renderRecent(){
+ const box=$("recentActivity"),recent=[...bookings].slice(0,4);
+ box.innerHTML=recent.length?recent.map(b=>'<div class="item"><strong>'+esc(b.service)+'</strong><div class="muted">'+esc(b.status)+' · '+esc(b.preferred_date||"")+'</div></div>').join(""):'<div class="empty">Your latest booking activity will appear here.</div>';
+}
+async function loadNotifications(){
+ const {data,error}=await supabase.from("notifications").select("id,title,body,notification_type,related_table,related_id,read_at,created_at").eq("user_id",user.id).order("created_at",{ascending:false}).limit(100);
+ if(error)throw error;notifications=data||[];renderNotifications();updateStats();
+}
+function renderNotifications(){
+ const box=$("notificationList");if(!notifications.length){box.innerHTML='<div class="empty">No notifications yet. New booking requests and Admin notices will appear here.</div>';return;}
+ box.innerHTML=notifications.map(n=>'<article class="item notification '+(n.read_at?"read":"unread")+'"><div class="item-head"><strong>'+esc(n.title)+'</strong><span class="tag">'+(n.read_at?"Read":"New")+'</span></div><p>'+esc(n.body)+'</p><div class="item-head"><small class="muted">'+esc(new Date(n.created_at).toLocaleString())+'</small>'+(n.read_at?"":'<button class="btn outline small" data-read="'+esc(n.id)+'">Mark read</button>')+'</div></article>').join("");
+ box.querySelectorAll("[data-read]").forEach(btn=>btn.addEventListener("click",()=>markRead(btn.dataset.read)));
+}
+async function markRead(id){const {error}=await supabase.from("notifications").update({read_at:new Date().toISOString()}).eq("id",id).eq("user_id",user.id);if(error){alert(error.message);return;}await loadNotifications();}
+$("markAllRead").addEventListener("click",async()=>{const {error}=await supabase.from("notifications").update({read_at:new Date().toISOString()}).eq("user_id",user.id).is("read_at",null);if(error)alert(error.message);await loadNotifications();});
+function subscribeNotifications(){
+ if(realtime)supabase.removeChannel(realtime);
+ realtime=supabase.channel("amin-notifications-"+user.id).on("postgres_changes",{event:"*",schema:"public",table:"notifications",filter:"user_id=eq."+user.id},()=>loadNotifications()).subscribe();
+}
+async function loadPayments(){
+ const box=$("paymentList");const [{data:requests,error:rErr},{data:records,error:pErr}]=await Promise.all([
+  supabase.from("amin_payment_requests").select("*").eq("amin_user_id",user.id).order("created_at",{ascending:false}),
+  supabase.from("payment_records").select("id,booking_id,amount,status,created_at,reference").eq("payee_user_id",user.id).order("created_at",{ascending:false})
+ ]);
+ if(rErr&&pErr)throw rErr;const all=[...(requests||[]).map(x=>({...x,kind:"Payment request"})),...(records||[]).map(x=>({...x,kind:"Payment record"}))].sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
+ box.innerHTML=all.length?all.map(x=>'<div class="item"><div class="item-head"><strong>'+esc(x.kind)+'</strong><span class="tag">'+esc(x.status||"pending")+'</span></div><p>₹'+esc(x.amount||0)+' · '+esc(x.note||x.reference||"")+'</p><small class="muted">'+esc(new Date(x.created_at).toLocaleString())+'</small></div>').join(""):'<div class="empty">No payment requests or records yet.</div>';
+}
+function populateMessageBookings(){$("messageBooking").innerHTML='<option value="">Choose a booking</option>'+bookings.map(b=>'<option value="'+esc(b.id)+'">'+esc(b.service||"Service")+' · '+esc(b.customer.full_name||"Customer")+'</option>').join("");}
+$("messageBooking").addEventListener("change",loadMessages);
+async function loadMessages(){
+ const id=$("messageBooking").value;if(!id){$("messageList").innerHTML='<div class="muted">Choose a booking to load messages.</div>';return;}
+ const {data,error}=await supabase.from("booking_messages").select("id,sender_user_id,message,created_at").eq("booking_id",id).order("created_at",{ascending:true}).limit(100);
+ if(error){$("messageList").textContent=error.message;return;}
+ $("messageList").innerHTML=(data||[]).length?(data||[]).map(m=>'<div class="message '+(m.sender_user_id===user.id?"mine":"")+'"><div>'+esc(m.message)+'</div><small class="muted">'+esc(new Date(m.created_at).toLocaleString())+'</small></div>').join(""):'<div class="muted">No messages in this conversation yet.</div>';
+ $("messageList").scrollTop=$("messageList").scrollHeight;
+}
+$("messageForm").addEventListener("submit",async e=>{
+ e.preventDefault();const id=$("messageBooking").value,text=$("messageText").value.trim();if(!id||!text)return;
+ const {error}=await supabase.from("booking_messages").insert({booking_id:id,sender_user_id:user.id,message:text});if(error){$("messageStatus").textContent=error.message;return;}
+ $("messageText").value="";$("messageStatus").textContent="Message sent.";await loadMessages();
+});
+async function loadPasskeys(){
+ try{const {data,error}=await supabase.auth.passkey.list();if(error)throw error;passkeys=data||[];$("securityStatus").textContent=passkeys.length?"You have "+passkeys.length+" registered passkey(s).":"No passkey registered yet. Set one up on this device.";
+ $("passkeyList").innerHTML=passkeys.length?passkeys.map(p=>'<div class="item"><strong>'+esc(p.friendly_name||"Passkey")+'</strong><div class="muted">Added '+esc(new Date(p.created_at).toLocaleString())+'</div></div>').join(""):'<div class="empty">No passkeys registered.</div>';
+ }catch(error){$("securityStatus").textContent="Passkey status unavailable: "+error.message;}
+}
+$("addPasskey").addEventListener("click",async()=>{const btn=$("addPasskey");btn.disabled=true;try{if(!user.email_confirmed_at&&!user.phone_confirmed_at)throw new Error("Verify your registered email or phone before adding a passkey.");const {data,error}=await supabase.auth.registerPasskey();if(error)throw error;show("securityStatus","Passkey successfully registered on this device.","success");await loadPasskeys();}catch(error){show("securityStatus","Passkey setup failed: "+error.message,"error");}finally{btn.disabled=false;}});
+$("refreshPasskeys").addEventListener("click",loadPasskeys);
+$("changePasswordForm").addEventListener("submit",async e=>{e.preventDefault();const password=$("newPassword").value;if(password.length<8){show("securityStatus","Password must be at least 8 characters.","error");return;}const {error}=await supabase.auth.updateUser({password});if(error)show("securityStatus",error.message,"error");else{show("securityStatus","Password updated successfully.","success");$("newPassword").value="";}});
+$("forgotPassword").addEventListener("click",async()=>{const email=$("email").value.trim();if(!email){show("loginMessage","Enter your registered email first.");return;}const {error}=await supabase.auth.resetPasswordForEmail(email,{redirectTo:location.origin+"/amin-control-center.html"});if(error)show("loginMessage",error.message,"error");else show("loginMessage","Password reset link sent to your registered email.","success");});
+$("passwordLogin").addEventListener("submit",async e=>{e.preventDefault();const btn=e.submitter;btn.disabled=true;try{const {data,error}=await supabase.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});if(error)throw error;await loadIdentity();}catch(error){show("loginMessage",error.message||"Sign in failed.","error");}finally{btn.disabled=false;}});
+$("passkeyLogin").addEventListener("click",async()=>{const btn=$("passkeyLogin");btn.disabled=true;try{if(typeof supabase.auth.signInWithPasskey!=="function")throw new Error("Passkey sign-in is not supported in this browser. Use email and password.");const {data,error}=await supabase.auth.signInWithPasskey();if(error)throw error;await loadIdentity();}catch(error){show("loginMessage","Passkey sign-in failed: "+error.message+" You can use your registered email and password below.","error");}finally{btn.disabled=false;}});
+$("logoutBtn").addEventListener("click",async()=>{if(locationWatch!==null)navigator.geolocation.clearWatch(locationWatch);if(realtime)await supabase.removeChannel(realtime);await supabase.auth.signOut();user=null;profile=null;showLogin("You have signed out.");});
+$("startLocation").addEventListener("click",()=>{
+ if(!navigator.geolocation){show("locationStatus","This browser does not support location.","error");return;}
+ if(!window.isSecureContext){show("locationStatus","GPS sharing requires HTTPS. Open https://myamin.in.","error");return;}
+ if(locationWatch!==null)navigator.geolocation.clearWatch(locationWatch);
+ show("locationStatus","Requesting location permission…");
+ locationWatch=navigator.geolocation.watchPosition(async pos=>{
+  try{const patch={location_lat:pos.coords.latitude,location_lng:pos.coords.longitude,location_shared_at:new Date().toISOString(),updated_at:new Date().toISOString()};const {error}=await supabase.from("amin_profiles").update(patch).eq("user_id",user.id);if(error)throw error;show("locationStatus","Live location sharing is ON. Last update accuracy: "+Math.round(pos.coords.accuracy)+" m.","success");}
+  catch(error){show("locationStatus","Location update failed: "+error.message,"error");}
+ },err=>show("locationStatus",err.code===1?"Location permission denied. Allow location for myamin.in in Safari settings.":err.message,"error"),{enableHighAccuracy:true,maximumAge:5000,timeout:30000});
+});
+$("stopLocation").addEventListener("click",async()=>{
+ if(locationWatch!==null){navigator.geolocation.clearWatch(locationWatch);locationWatch=null;}
+ const {error}=await supabase.from("amin_profiles").update({location_lat:null,location_lng:null,location_shared_at:null,updated_at:new Date().toISOString()}).eq("user_id",user.id);
+ if(error)show("locationStatus","Could not stop location sharing: "+error.message,"error");else show("locationStatus","Location sharing stopped. Your shared coordinates were cleared.","success");
+});
+supabase.auth.onAuthStateChange(async(event,session)=>{
+ if(event==="SIGNED_OUT"){showLogin();return;}
+ if(session?.user&&!profile){try{await loadIdentity();}catch(error){showLogin(error.message||"Amin account verification failed.");}}
+});
+(async()=>{try{const {data:{session}}=await supabase.auth.getSession();if(session?.user){await loadIdentity();}else showLogin();}catch(error){showLogin(error.message||"Could not load your Amin account.");}})();
+</script>
+</body>
+</html>
