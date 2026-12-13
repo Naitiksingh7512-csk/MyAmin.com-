@@ -167,10 +167,10 @@ function subscribeNotifications(){
 async function loadPayments(){
  const box=$("paymentList");const [{data:requests,error:rErr},{data:records,error:pErr}]=await Promise.all([
   supabase.from("amin_payment_requests").select("*").eq("amin_user_id",user.id).order("created_at",{ascending:false}),
-  supabase.from("payment_records").select("id,booking_id,amount,status,created_at,reference").eq("payee_user_id",user.id).order("created_at",{ascending:false})
+  supabase.from("payment_records").select("id,booking_id,amount,status,created_at,transaction_reference,payment_method").eq("payee_user_id",user.id).order("created_at",{ascending:false})
  ]);
  if(rErr&&pErr)throw rErr;const all=[...(requests||[]).map(x=>({...x,kind:"Payment request"})),...(records||[]).map(x=>({...x,kind:"Payment record"}))].sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
- box.innerHTML=all.length?all.map(x=>'<div class="item"><div class="item-head"><strong>'+esc(x.kind)+'</strong><span class="tag">'+esc(x.status||"pending")+'</span></div><p>₹'+esc(x.amount||0)+' · '+esc(x.note||x.reference||"")+'</p><small class="muted">'+esc(new Date(x.created_at).toLocaleString())+'</small></div>').join(""):'<div class="empty">No payment requests or records yet.</div>';
+ box.innerHTML=all.length?all.map(x=>'<div class="item"><div class="item-head"><strong>'+esc(x.kind)+'</strong><span class="tag">'+esc(x.status||"pending")+'</span></div><p>₹'+esc(x.amount||0)+' · '+esc(x.note||x.transaction_reference||x.payment_method||"")+'</p><small class="muted">'+esc(new Date(x.created_at).toLocaleString())+'</small></div>').join(""):'<div class="empty">No payment requests or records yet.</div>';
 }
 function populateMessageBookings(){$("messageBooking").innerHTML='<option value="">Choose a booking</option>'+bookings.map(b=>'<option value="'+esc(b.id)+'">'+esc(b.service||"Service")+' · '+esc(b.customer.full_name||"Customer")+'</option>').join("");}
 $("messageBooking").addEventListener("change",loadMessages);
