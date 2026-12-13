@@ -262,6 +262,15 @@ body[data-print-target="admin"] .admin-id-card .admin-id-brand img.admin-id-logo
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=20261202-myamin-logo">
 
 
+<style id="myamin-admin-logo-language-fix">
+header.top .brand{display:flex!important;align-items:center!important;gap:14px!important;min-width:0}
+header.top .brand img{display:block!important;visibility:visible!important;opacity:1!important;width:150px!important;height:48px!important;max-height:48px!important;flex:0 0 150px!important;object-fit:contain!important;object-position:center!important;background:#fff!important;padding:4px 7px!important;border:1px solid rgba(255,255,255,.28)!important;border-radius:10px!important;box-shadow:0 3px 12px rgba(0,0,0,.18)!important;mix-blend-mode:normal!important;filter:none!important}
+header.top .brand strong{font-size:19px!important;line-height:1.25}
+header.top .brand small{display:block!important;line-height:1.4}
+header.top .top-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+header.top #langBtn{min-width:76px;font-weight:850;background:#ffffff20}
+@media(max-width:600px){header.top .brand img{width:112px!important;height:42px!important;flex-basis:112px!important}header.top .brand{gap:9px!important}}
+</style>
 </head>
 <body><div id="adminBootGate" class="admin-boot-gate"><div><h2>My Amin Admin</h2><p>Secure Admin password, session और Passkey verification जाँची जा रही है…</p></div></div>
 <header class="top"><div class="brand"><img src="/assets/myamin-logo.svg?v=20261204-admin-logo" alt="MyAmin original logo" width="150" height="48" onerror="this.onerror=null;this.src='/assets/myamin-original-logo.jpg?v=20261204-admin-logo'"><div><strong data-en="Administration" data-hi="प्रशासन">Administration</strong><small data-en="My Amin control centre" data-hi="My Amin नियंत्रण केंद्र">My Amin control centre</small><small style="display:block;margin-top:5px;color:#d8fff0;font-weight:800;letter-spacing:.3px">Owner ID: Naitiksingh@7512-csk</small></div></div><div class="top-actions"><button id="topAdminCardBtn" type="button">🪪 Admin ID Card</button><button id="langBtn" type="button">हिंदी</button><button type="button" onclick="location.href='index.html'" data-en="← Website" data-hi="← वेबसाइट">← Website</button></div></header>
@@ -446,7 +455,7 @@ body[data-print-target="admin"] .admin-id-card .admin-id-brand img.admin-id-logo
 "use strict";
 const DB={amins:"myamin_demo_amins_v1",bookings:"myamin_demo_bookings_v1",reports:"myamin_demo_reports_v1",activity:"myamin_admin_activity_v1",team:"myamin_team_members_v1",tasks:"myamin_team_tasks_v1",attendance:"myamin_team_attendance_v1",requests:"myamin_payment_requests_v1",content:"myamin_admin_content_v1"};
 const $=id=>document.getElementById(id);
-let lang="en";
+let lang=(()=>{try{return localStorage.getItem("myamin_admin_language")==="hi"?"hi":"en"}catch(e){return "en"}})();
 const read=(key,fb=[])=>{try{return JSON.parse(localStorage.getItem(key))??fb}catch(e){return fb}};
 const write=(key,val)=>{try{localStorage.setItem(key,JSON.stringify(val));return true}catch(e){notify("Browser storage is full or unavailable.");return false}};
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -954,8 +963,8 @@ function renderTeam(){
 }
 
 document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll("main section[id]").forEach(x=>x.classList.toggle("hidden",x.id!==b.dataset.tab));$("pageTitle").textContent=b.textContent.trim();}));
-function applyLanguage(){document.documentElement.lang=lang;document.querySelectorAll("[data-en][data-hi]").forEach(el=>{const val=el.getAttribute(lang==="hi"?"data-hi":"data-en");if(val!==null)el.textContent=val});document.querySelectorAll("[data-en-placeholder][data-hi-placeholder]").forEach(el=>el.placeholder=el.getAttribute(lang==="hi"?"data-hi-placeholder":"data-en-placeholder"));$("langBtn").textContent=lang==="en"?"हिंदी":"English";if(lang==="hi"){document.querySelectorAll("#applicationFilter option").forEach(o=>o.textContent=({all:"सभी आवेदन",pending:"लंबित",approved:"स्वीकृत",rejected:"अस्वीकृत"})[o.value]||o.textContent);document.querySelectorAll("#bookingFilter option").forEach(o=>o.textContent=({all:"सभी बुकिंग",Pending:"लंबित",Confirmed:"पुष्टि", "In progress":"काम जारी",Completed:"पूरा",Cancelled:"रद्द"})[o.value]||o.textContent)}else{document.querySelectorAll("#applicationFilter option").forEach(o=>o.textContent=({all:"All applications",pending:"Pending",approved:"Approved",rejected:"Rejected"})[o.value]||o.textContent);document.querySelectorAll("#bookingFilter option").forEach(o=>o.textContent=({all:"All bookings",Pending:"Pending",Confirmed:"Confirmed","In progress":"In progress",Completed:"Completed",Cancelled:"Cancelled"})[o.value]||o.textContent)}}
-$("langBtn").addEventListener("click",()=>{lang=lang==="en"?"hi":"en";applyLanguage();refresh()});
+function applyLanguage(){document.documentElement.lang=lang;try{localStorage.setItem("myamin_admin_language",lang)}catch(e){}document.querySelectorAll("[data-en][data-hi]").forEach(el=>{const val=el.getAttribute(lang==="hi"?"data-hi":"data-en");if(val!==null){const textNode=[...el.childNodes].find(n=>n.nodeType===Node.TEXT_NODE&&n.nodeValue.trim());if(el.children.length===0)el.textContent=val;else if(textNode)textNode.nodeValue=val;}});document.querySelectorAll("[data-en-placeholder][data-hi-placeholder]").forEach(el=>el.placeholder=el.getAttribute(lang==="hi"?"data-hi-placeholder":"data-en-placeholder"));$("langBtn").textContent=lang==="en"?"हिंदी":"English";if(lang==="hi"){document.querySelectorAll("#applicationFilter option").forEach(o=>o.textContent=({all:"सभी आवेदन",pending:"लंबित",approved:"स्वीकृत",rejected:"अस्वीकृत"})[o.value]||o.textContent);document.querySelectorAll("#bookingFilter option").forEach(o=>o.textContent=({all:"सभी बुकिंग",Pending:"लंबित",Confirmed:"पुष्टि", "In progress":"काम जारी",Completed:"पूरा",Cancelled:"रद्द"})[o.value]||o.textContent)}else{document.querySelectorAll("#applicationFilter option").forEach(o=>o.textContent=({all:"All applications",pending:"Pending",approved:"Approved",rejected:"Rejected"})[o.value]||o.textContent);document.querySelectorAll("#bookingFilter option").forEach(o=>o.textContent=({all:"All bookings",Pending:"Pending",Confirmed:"Confirmed","In progress":"In progress",Completed:"Completed",Cancelled:"Cancelled"})[o.value]||o.textContent)}}
+$("langBtn").onclick=event=>{event.preventDefault();lang=lang==="en"?"hi":"en";applyLanguage();try{refresh()}catch(error){console.warn("Admin refresh after language switch:",error)}};
 $("teamMemberForm").addEventListener("submit",addTeamMember);
 $("teamTaskForm").addEventListener("submit",addTeamTask);
 $("teamFullAccess").addEventListener("change",toggleTeamFullAccess);
