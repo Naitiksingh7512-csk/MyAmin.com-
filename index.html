@@ -1934,6 +1934,8 @@ function getAllSearchItems(){
    if(!item.label||seen.has(key))return;
    seen.add(key);items.push(item);
  };
+ // Dedicated bilingual search entry so English and Hindi spellings both find the official registry.
+ add({label:"e-Nibandhan · Bihar Online Property Registration",hiLabel:"ई-निबंधन · बिहार ऑनलाइन भूमि रजिस्ट्री",hint:"Official Bihar e-Registry portal · Document registration and related services",hiHint:"बिहार सरकार का आधिकारिक ई-रजिस्ट्री पोर्टल · दस्तावेज़ पंजीकरण और संबंधित सेवाएँ",terms:["e-nibandhan","enibandhan","e nibandhan","e-registry","e registry","land registry","property registration","ई-निबंधन","ई निबंधन","ई-रजिस्ट्री","ई रजिस्ट्री","जमीन रजिस्ट्री","भूमि पंजीकरण"],route:"portals",icon:"⭐",portalQuery:"e-Nibandhan",url:"https://enibandhan.bihar.gov.in/"});
  // Index every visible Bihar portal card independently; one bad local data source must not stop search.
  try{
   document.querySelectorAll("#portals .portal").forEach(card=>{
