@@ -888,6 +888,16 @@ header{
 <meta name="msapplication-TileImage" content="/apple-touch-icon.png?v=20261202-myamin-logo">
 <style id="owner-teleport-menu-visibility">#ownerTeleportMenuButton[hidden]{display:none!important}</style>
 <style id="amin-results-scroll-style">#aminResults{display:grid;gap:12px;max-height:none!important;overflow:visible!important}.amin-results-count{position:sticky;top:0;z-index:2;background:#f2faf5;border:1px solid #d7eadf;border-radius:10px;padding:9px 12px;font-size:12px;font-weight:800;color:#17634b}</style>
+<style id="myamin-language-and-enibandhan-fix">
+.enibandhan-featured{border:2px solid #d7a52c!important;background:linear-gradient(135deg,#fff8df,#fff 68%,#f1f8f1)!important;box-shadow:0 10px 28px rgba(174,132,44,.16)!important;position:relative}
+.enibandhan-featured:before{content:"OFFICIAL BIHAR PORTAL";display:inline-flex;align-self:flex-start;padding:4px 8px;border-radius:20px;background:#126b4d;color:#fff;font-size:10px;font-weight:900;letter-spacing:.6px}
+.enibandhan-featured strong{color:#77500a!important;font-size:16px}
+.enibandhan-featured>a{display:inline-flex;align-self:flex-start;padding:10px 14px;border-radius:10px;background:#08785b;color:#fff!important;font-weight:850}
+.other-state-registration-link{margin:12px 0 16px;border-color:#b9d9c4!important;background:#f4fbf5!important}
+.enibandhan-quick{border:2px solid #d8a62e!important;background:linear-gradient(135deg,#fff4d0,#fff)!important;color:#77500a!important;font-weight:900}
+.enibandhan-quick span{color:inherit}
+footer .footer-inner>div:nth-child(2) a[href*="enibandhan"]{display:inline-block;margin-top:4px;padding:6px 10px;border-radius:8px;background:#e8b94d;color:#173d30!important;font-weight:900;text-decoration:none}
+</style>
 </head>
 
 <body>
@@ -975,6 +985,7 @@ header{
       <button class="quick" onclick="go('booking')"><span>📅</span><span data-en="Book Appointment" data-hi="अपॉइंटमेंट बुक करें">Book Appointment</span></button>
       <button class="quick" onclick="go('idmaker')"><span>🪪</span><span data-en="ID Card Maker" data-hi="आईडी कार्ड बनाएँ">ID Card Maker</span></button>
       <button class="quick" onclick="go('portals')"><span>🏛️</span><span data-en="Land Portals" data-hi="सरकारी पोर्टल">Land Portals</span></button>
+      <a class="quick enibandhan-quick" href="https://enibandhan.bihar.gov.in/" target="_blank" rel="noopener noreferrer"><span>⭐</span><span data-en="e-Nibandhan · e-Registry" data-hi="ई-निबंधन · ई-रजिस्ट्री">e-Nibandhan · e-Registry</span></a>
       <button class="quick" onclick="go('calculator')"><span>📏</span><span data-en="Land Calculator" data-hi="भूमि कैलकुलेटर">Land Calculator</span></button>
       <button class="quick" onclick="go('report')"><span>🛠️</span><span data-en="Report a Bug" data-hi="समस्या बताएँ">Report a Bug</span></button>
       <button class="quick" onclick="go('registerAmin')"><span>👷</span><span data-en="Amin Registration" data-hi="अमीन रजिस्ट्रेशन">Amin Registration</span></button>
@@ -1141,6 +1152,7 @@ header{
     <h3 class="state-label" data-en="🇮🇳 Bihar Land Services" data-hi="🇮🇳 बिहार भूमि सेवाएँ">🇮🇳 Bihar Land Services</h3>
     <div class="portal-grid">
       <div class="portal"><strong data-en="Bihar Bhumi" data-hi="बिहार भूमि">Bihar Bhumi</strong><small data-en="Land records and related online services." data-hi="जमीन के रिकॉर्ड और संबंधित ऑनलाइन सेवाएँ।">Land records and related online services.</small><a target="_blank" rel="noopener" href="https://biharbhumi.bihar.gov.in/">Official Portal ↗</a></div>
+      <div class="portal enibandhan-featured" data-search-terms="e-nibandhan e nibandhan e-registry e registry online land property registration deed बिहार ई निबंधन ई रजिस्ट्री जमीन रजिस्ट्री"><strong data-en="⭐ e-Nibandhan · Online Land & Property Registration" data-hi="⭐ ई-निबंधन · ऑनलाइन भूमि एवं संपत्ति रजिस्ट्री">⭐ e-Nibandhan · Online Land & Property Registration</strong><small data-en="Official Bihar registration portal for online document registration, certified copies and registration-related services. Check the portal for eligibility, steps and any in-person verification required." data-hi="ऑनलाइन दस्तावेज़ पंजीकरण, प्रमाणित प्रतिलिपि और निबंधन सेवाओं का बिहार सरकार का आधिकारिक पोर्टल। पात्रता, प्रक्रिया और आवश्यक कार्यालय सत्यापन की जानकारी पोर्टल पर देखें।">Official Bihar registration portal for online document registration, certified copies and registration-related services. Check the portal for eligibility, steps and any in-person verification required.</small><a target="_blank" rel="noopener noreferrer" href="https://enibandhan.bihar.gov.in/">Open Official e-Nibandhan ↗</a></div>
       <div class="portal"><strong data-en="Bihar Bhu-Naksha" data-hi="बिहार भू-नक्शा">Bihar Bhu-Naksha</strong><small data-en="Available cadastral map services." data-hi="उपलब्ध भू-नक्शा सेवाएँ।">Available cadastral map services.</small><a target="_blank" rel="noopener" href="https://bhunaksha.bihar.gov.in/10/index.jsp">Bhu Naksha ↗</a></div>
       <div class="portal"><strong data-en="Parimarjan Plus" data-hi="परिमार्जन प्लस">Parimarjan Plus</strong><small data-en="Service for corrections in land records." data-hi="भूमि रिकॉर्ड में सुधार संबंधी सेवा।">Service for corrections in land records.</small><a target="_blank" rel="noopener" href="https://parimarjanplus.bihar.gov.in/">Parimarjan Plus ↗</a></div>
       <div class="portal"><strong data-en="e-Mapi" data-hi="ई-मापी">e-Mapi</strong><small data-en="Bihar's online land measurement service." data-hi="बिहार की ऑनलाइन मापी सेवा।">Bihar's online land measurement service.</small><a target="_blank" rel="noopener" href="https://emapi.bihar.gov.in/Default.aspx">e-Mapi ↗</a></div>
@@ -1153,6 +1165,7 @@ header{
     </div>
 
     <h3 class="state-label" data-en="🌐 Land Services for Other States" data-hi="🌐 दूसरे राज्यों की भूमि सेवाएँ">🌐 Land Services for Other States</h3>
+    <div class="portal other-state-registration-link"><strong data-en="State-wise Property Registration Directory" data-hi="राज्यवार संपत्ति पंजीकरण निर्देशिका">State-wise Property Registration Directory</strong><small data-en="Find the official registration portal for your state or union territory. Bihar residents should use e-Nibandhan above." data-hi="अपने राज्य या केंद्रशासित प्रदेश का आधिकारिक रजिस्ट्री पोर्टल खोजें। बिहार के निवासी ऊपर दिया e-Nibandhan पोर्टल खोलें।">Find the official registration portal for your state or union territory. Bihar residents should use e-Nibandhan above.</small><a target="_blank" rel="noopener noreferrer" href="https://ngdrs.gov.in/NGDRS_Website/state_ut_links.php?lang=en">Open Official State/UT Registration Directory ↗</a></div>
     <input class="portal-search" id="portalSearch" data-en-placeholder="Search state or portal…" data-hi-placeholder="राज्य या पोर्टल खोजें…" placeholder="Search state or portal…">
     <div id="statePortals" class="portal-grid" aria-live="polite"><article class="portal state-service-card" data-state-search="andhra pradesh mee bhoomi https://meebhoomi.ap.gov.in/ bhunaksha https://bhunaksha.ap.gov.in/bhunakshaplp/28/index.jsp registration &amp; stamps https://registration.ap.gov.in/igrs"><strong>Andhra Pradesh</strong><small>Adangal, 1-B and survey maps</small><div class="state-service-links"><a target="_blank" rel="noopener noreferrer" href="https://meebhoomi.ap.gov.in/">Mee Bhoomi ↗</a><a target="_blank" rel="noopener noreferrer" href="https://bhunaksha.ap.gov.in/bhunakshaplp/28/index.jsp">BhuNaksha ↗</a><a target="_blank" rel="noopener noreferrer" href="https://registration.ap.gov.in/igrs">Registration &amp; Stamps ↗</a><a target="_blank" rel="noopener noreferrer" href="https://www.dilrmp.gov.in/dilrmpold/State-RoR-Web">Government land-record directory ↗</a></div></article>
 <article class="portal state-service-card" data-state-search="arunachal pradesh official land-record directory land_directory_url registration (ngdrs) https://ngdrs.arunachal.gov.in/ngdrs_ar"><strong>Arunachal Pradesh</strong><small>DoLR does not list a separate RoR portal</small><div class="state-service-links"><a target="_blank" rel="noopener noreferrer" href="https://www.dilrmp.gov.in/dilrmpold/State-RoR-Web">Official land-record directory ↗</a><a target="_blank" rel="noopener noreferrer" href="https://ngdrs.arunachal.gov.in/NGDRS_AR">Registration (NGDRS) ↗</a><a target="_blank" rel="noopener noreferrer" href="https://www.dilrmp.gov.in/dilrmpold/State-RoR-Web">Government land-record directory ↗</a></div></article>
@@ -1304,7 +1317,7 @@ header{
 <footer>
   <div class="footer-inner">
     <div class="footer-brand"><a class="logo" href="#home" aria-label="My Amin Home"><img class="logo-image" src="assets/myamin-logo.svg?v=20261106-3" alt="MyAmin.in — आपकी जमीन, आपकी जानकारी"></a><p>आपकी जमीन, आपकी जानकारी।<br>भूमि सेवाओं की जानकारी और अमीन संपर्क का मंच।</p></div>
-    <div><strong data-en="Quick Links" data-hi="त्वरित लिंक">Quick Links</strong><p><a href="#find" data-en="Find an Amin" data-hi="अमीन खोजें">Find an Amin</a><br><a href="#portals" data-en="Government Portals" data-hi="सरकारी पोर्टल">Government Portals</a><br><a href="#idmaker" data-en="ID Card Maker" data-hi="आईडी कार्ड निर्माता">ID Card Maker</a><br><a href="#report" data-en="Report a Bug" data-hi="समस्या बताएँ">Report a Bug</a><br><!-- Public Admin Login quick link removed; Admin access remains protected by Supabase verification. --></p></div>
+    <div><strong data-en="Quick Links" data-hi="त्वरित लिंक">Quick Links</strong><p><a href="#find" data-en="Find an Amin" data-hi="अमीन खोजें">Find an Amin</a><br><a href="#portals" data-en="Government Portals" data-hi="सरकारी पोर्टल">Government Portals</a><br><a href="#idmaker" data-en="ID Card Maker" data-hi="आईडी कार्ड निर्माता">ID Card Maker</a><br><a href="#report" data-en="Report a Bug" data-hi="समस्या बताएँ">Report a Bug</a><br><a href="https://enibandhan.bihar.gov.in/" target="_blank" rel="noopener noreferrer" data-en="⭐ e-Nibandhan / e-Registry" data-hi="⭐ ई-निबंधन / ई-रजिस्ट्री">⭐ e-Nibandhan / e-Registry</a><br><!-- Public Admin Login quick link removed; Admin access remains protected by Supabase verification. --></p></div>
     <div><strong data-en="Important" data-hi="महत्वपूर्ण">Important</strong><p data-en="My Amin is not a government department. Use official websites for government services. Created by Naitik Singh." data-hi="My Amin सरकारी विभाग नहीं है। सरकारी सेवाओं के लिए आधिकारिक वेबसाइट देखें। Created by Naitik Singh.">My Amin is not a government department. Use official websites for government services. Created by Naitik Singh.</p></div>
   </div>
 </footer>
@@ -2255,17 +2268,38 @@ function applyLanguage(lang){
   safeRefresh(updateBookingUser);
   safeRefresh(refreshAminMenuProfile);
 }
+function applyAminRegistrationLanguage(lang){
+  const form=$("aminForm");if(!form)return;
+  const labels={
+    regName:["Full name *","पूरा नाम *"],regPhone:["Mobile number *","मोबाइल नंबर *"],regWhatsApp:["WhatsApp number","WhatsApp नंबर"],
+    regBusinessId:["Business / identity reference","व्यवसाय / पहचान संदर्भ"],regState:["State *","राज्य *"],regDistrict:["District *","जिला *"],
+    regPlace:["Village / city *","गाँव / शहर *"],regUpiId:["UPI ID (optional)","UPI ID (वैकल्पिक)"],regUpiQr:["Upload UPI QR code (optional)","UPI QR कोड अपलोड करें (वैकल्पिक)"],
+    regPhoto:["Profile photo / DP","प्रोफ़ाइल फोटो / DP"],regInstagram:["Instagram profile link (optional)","Instagram प्रोफ़ाइल लिंक (वैकल्पिक)"],
+    regFacebook:["Facebook profile link (optional)","Facebook प्रोफ़ाइल लिंक (वैकल्पिक)"],regYouTube:["YouTube channel link (optional)","YouTube चैनल लिंक (वैकल्पिक)"],
+    regServices:["Services (separate with commas)","सेवाएँ (कॉमा लगाकर अलग करें)"],regDescription:["Experience / introduction","अनुभव / परिचय"]
+  };
+  Object.entries(labels).forEach(([id,pair])=>{const label=form.querySelector('label[for="'+id+'"]');if(label)label.textContent=pair[lang==="hi"?1:0];});
+  const placeholders={regUpiId:["name@bank","name@bank"],regInstagram:["https://instagram.com/yourprofile","https://instagram.com/yourprofile"],regFacebook:["https://facebook.com/yourprofile","https://facebook.com/yourprofile"],regYouTube:["https://youtube.com/@yourchannel","https://youtube.com/@yourchannel"],regServices:["e.g. land measurement, demarcation, map work","जैसे: भूमि मापी, सीमांकन, नक्शा कार्य"],regDescription:["Describe your experience and services.","अपने अनुभव और काम के बारे में लिखें।"]};
+  Object.entries(placeholders).forEach(([id,pair])=>{const el=$(id);if(el)el.placeholder=pair[lang==="hi"?1:0];});
+  const text={regName:["Profile ID:","आपकी Profile ID:"],regUpiQr:["Select your payment QR image. You may leave this blank.","अपना पेमेंट QR image चुनें। इसे खाली छोड़ सकते हैं।"],regPhoto:["Choose a clear face photo. It will be uploaded to your secure Amin profile after account verification.","अपनी साफ़ फोटो चुनें। सत्यापन के बाद यह आपके सुरक्षित Amin प्रोफ़ाइल में अपलोड होगी।"],regServices:["List up to 20 services.","अधिकतम 20 सेवाएँ लिखें।"]};
+  Object.entries(text).forEach(([id,pair])=>{const field=$(id)?.closest(".field"),small=field?.querySelector("small");if(small){if(id==="regName"){const strong=small.querySelector("strong");small.firstChild.nodeValue=pair[lang==="hi"?1:0]+" ";if(strong)strong.textContent=lang==="hi"?"पहला नाम@12345678":"FirstName@12345678";}else small.textContent=pair[lang==="hi"?1:0];}});
+  const heading=form.closest("section")?.querySelector("h2");if(heading)heading.textContent=lang==="hi"?"👷 अमीन रजिस्ट्रेशन":"👷 Amin Registration";
+  const submit=form.querySelector('button[type="submit"]');if(submit)submit.textContent=lang==="hi"?"रजिस्ट्रेशन भेजें":"Submit registration";
+}
+const baseApplyLanguage=applyLanguage;
+applyLanguage=function(lang){baseApplyLanguage(lang);applyAminRegistrationLanguage(lang==="hi"?"hi":"en");};
+
 window.toggleMyAminLanguage=function(){
   const next=currentLang==="en"?"hi":"en";
   applyLanguage(next);
 };
 const languageButton=$("languageBtn");
 if(languageButton){
-  languageButton.addEventListener("click",event=>{
+  languageButton.onclick=event=>{
     event.preventDefault();
     event.stopPropagation();
     window.toggleMyAminLanguage();
-  });
+  };
   languageButton.setAttribute("aria-label","Change website language");
   languageButton.setAttribute("aria-live","polite");
 }
