@@ -77,19 +77,22 @@ const $=id=>document.getElementById(id);
 const esc=value=>String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const show=(id,msg,type="")=>{const el=$(id);if(!el)return;el.textContent=msg;el.className="notice"+(type?" "+type:"");el.classList.remove("hidden");};
 const hide=id=>$(id)?.classList.add("hidden");
-let user=null,profile=null,bookings=[],notifications=[],realtime=null,locationWatch=null,passkeys=[];
+let user=null,profile=null,bookings=[],notifications=[],realtime=null,locationWatch=null,passkeys=[],identityLoading=false;
 function setTab(name){document.querySelectorAll(".tab").forEach(el=>el.classList.toggle("active",el.id==="tab-"+name));document.querySelectorAll("#nav button").forEach(el=>el.classList.toggle("active",el.dataset.tab===name));}
 document.querySelectorAll("#nav button").forEach(b=>b.addEventListener("click",()=>setTab(b.dataset.tab)));
 document.querySelectorAll("[data-goto]").forEach(b=>b.addEventListener("click",()=>setTab(b.dataset.goto)));
 function showLogin(message=""){ $("loginView").classList.remove("hidden");$("dashboardView").classList.add("hidden");$("logoutBtn").classList.add("hidden");if(message)show("loginMessage",message,"error");}
 function showDashboard(){ $("loginView").classList.add("hidden");$("dashboardView").classList.remove("hidden");$("logoutBtn").classList.remove("hidden"); }
 async function loadIdentity(){
+ if(identityLoading)return;identityLoading=true;
+ try{
  const {data:{user:current},error}=await supabase.auth.getUser();if(error)throw error;if(!current)throw new Error("Please sign in.");
  const {data:amin,error:aminError}=await supabase.from("amin_profiles").select("*").eq("user_id",current.id).maybeSingle();
  if(aminError)throw aminError;if(!amin)throw new Error("This signed-in account does not have an Amin profile. Sign in with the email used for Amin registration.");
  if(amin.account_status!=="active")throw new Error("Your Amin account is inactive. Please contact MyAmin support.");
  user=current;profile=amin;showDashboard();fillProfile();await Promise.all([loadBookings(),loadNotifications(),loadPayments(),loadPasskeys()]);
  subscribeNotifications();updateStats();$("overviewStatus").textContent="Your Amin account is connected to MyAmin Supabase. Profile ID: "+profile.profile_uid+".";
+ }finally{identityLoading=false;}
 }
 function fillProfile(){
  $("welcomeTitle").textContent="Welcome, "+profile.display_name;$("welcomeSub").textContent="Your work, profile, bookings and notifications — in one place.";
