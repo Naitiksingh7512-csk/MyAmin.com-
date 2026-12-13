@@ -1,8 +1,8 @@
 import fs from "node:fs";
 import { spawnSync } from "node:child_process";
 
-const htmlFiles = ["index.html", "ma-control-9f2c7a61b4e8.html"];
-const jsFiles = ["supabase-auth.js", "booking-calls.js", "admin-command-center.js", "admin-guard.js"];
+const htmlFiles = ["index.html", "ma-control-9f2c7a61b4e8.html", "amin-control-center.html"];
+const jsFiles = ["supabase-auth.js", "booking-calls.js", "admin-command-center.js", "admin-guard.js", "nearby-map.js"];
 let failed = false;
 
 function check(source, label) {
