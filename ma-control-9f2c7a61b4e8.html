@@ -905,7 +905,7 @@ async function setAccountStatus(userId,status){
  catch(e){notify("Account status was saved, but the dashboard refresh failed: "+(e.message||"Unknown error"));}
 }
 async function deleteAccount(userId,name){
- if(!confirm("Permanently delete "+name+"'s account? This removes the sign-in account. Related database rows are removed only where the database has configured cascading deletion. This cannot be undone."))return;
+ if(!confirm("Permanently delete "+name+"'s account, Amin profile, linked bookings, messages, payment records and related account data? This cannot be undone."))return;
  if(!confirm("Final confirmation: permanently delete "+name+"'s account now?"))return;
  try{
   const client=window.myAminSupabase;if(!client)throw new Error("Supabase connection missing");
