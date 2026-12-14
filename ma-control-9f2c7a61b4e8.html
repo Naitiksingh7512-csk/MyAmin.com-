@@ -288,6 +288,13 @@ header.top .top-actions{margin-left:auto;display:flex;align-items:center;justify
 .amin-detail-record{padding:12px;border:1px solid #dfe7f2;border-radius:12px;margin:9px 0}.amin-detail-record>strong{display:block;margin-bottom:9px}
 .amin-detail-empty,.amin-detail-security{color:#68748a;font-size:12px}.amin-detail-security{border-top:1px solid #e5eaf3;padding-top:12px;margin-top:18px}
 @media(max-width:650px){header.top{padding:14px 16px;align-items:flex-start}header.top .brand{gap:10px}header.top .brand img{width:112px;height:48px;flex-basis:112px}header.top .brand strong{font-size:17px}header.top .top-actions{width:100%;justify-content:flex-start;margin:0}.amin-detail-dialog{padding:14px}.amin-detail-head{top:-14px}}
+</style><style id="admin-header-layout-fix">
+/* Keep the Administration identity at the true left edge on desktop and iPad. */
+body>header.top{display:flex!important;width:100%!important;max-width:none!important;margin:0!important;padding:16px 24px!important;align-items:center!important;justify-content:flex-start!important;gap:18px!important;flex-wrap:wrap!important}
+body>header.top .brand{display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:14px!important;margin:0 auto 0 0!important;min-width:0!important;flex:0 1 auto!important}
+body>header.top .brand img{display:block!important;flex:0 0 150px!important;width:150px!important;height:52px!important;max-height:52px!important;object-fit:contain!important;object-position:left center!important;margin:0!important}
+body>header.top .top-actions{display:flex!important;align-items:center!important;justify-content:flex-end!important;gap:9px!important;margin-left:auto!important;flex:0 0 auto!important}
+@media(max-width:650px){body>header.top{padding:12px 14px!important;gap:10px!important}body>header.top .brand{width:100%!important;margin:0!important}body>header.top .brand img{flex-basis:116px!important;width:116px!important;height:44px!important}body>header.top .top-actions{width:100%!important;margin:0!important;justify-content:flex-start!important}}
 </style></head>
 <body><div id="adminBootGate" class="admin-boot-gate"><div><h2>My Amin Admin</h2><p>Secure Admin password, session और Passkey verification जाँची जा रही है…</p></div></div>
 <header class="top"><div class="brand"><img src="/assets/myamin-logo.svg?v=20261204-admin-logo" alt="MyAmin original logo" width="150" height="48" onerror="this.onerror=null;this.src='/assets/myamin-original-logo.jpg?v=20261204-admin-logo'"><div><strong data-en="Administration" data-hi="प्रशासन">Administration</strong><small data-en="My Amin control centre" data-hi="My Amin नियंत्रण केंद्र">My Amin control centre</small><small style="display:block;margin-top:5px;color:#d8fff0;font-weight:800;letter-spacing:.3px">Owner ID: Naitiksingh@7512-csk</small></div></div><div class="top-actions"><button id="topAdminCardBtn" type="button">🪪 Admin ID Card</button><button id="langBtn" type="button">हिंदी</button><button type="button" onclick="location.href='index.html'" data-en="← Website" data-hi="← वेबसाइट">← Website</button></div></header>
@@ -898,24 +905,18 @@ async function setAccountStatus(userId,status){
  catch(e){notify("Account status was saved, but the dashboard refresh failed: "+(e.message||"Unknown error"));}
 }
 async function deleteAccount(userId,name){
- if(!confirm("Permanently delete "+name+"'s account and associated profile, booking, call and message records? This cannot be undone."))return;
- if(!confirm("Final confirmation: permanently delete this account now?"))return;
+ if(!confirm("Permanently delete "+name+"'s account? This removes the sign-in account. Related database rows are removed only where the database has configured cascading deletion. This cannot be undone."))return;
+ if(!confirm("Final confirmation: permanently delete "+name+"'s account now?"))return;
  try{
-  const client=window.myAminSupabase;
-  const {data,error}=await client.functions.invoke("admin-team",{body:{action:"delete_account",user_id:userId}});
-  if(error){
-   let detail=error.message||"Edge Function request failed.";
-   if(error.context&&typeof error.context.clone==="function"){
-    try{const payload=await error.context.clone().json();detail=payload.error||payload.message||detail;}catch{}
-   }
-   throw new Error(detail);
-  }
-  if(!data?.success)throw new Error(data?.error||"Account deletion failed.");
+  const client=window.myAminSupabase;if(!client)throw new Error("Supabase connection missing");
+  const {data,error}=await client.functions.invoke("owner-control-center",{body:{action:"delete_account",user_id:userId}});
+  if(error){let detail=error.message||"Owner operation failed.";if(error.context&&typeof error.context.clone==="function"){try{const payload=await error.context.clone().json();detail=payload.error||payload.message||detail;}catch{}}throw new Error(detail);}
+  if(!data?.success||!data.deleted)throw new Error(data?.error||"Server did not confirm account deletion.");
  }catch(e){notify("Account deletion failed: "+(e.message||"Unknown error"));return;}
  logAction("Account permanently deleted",name+" · "+userId);
  notify("Account permanently deleted.");
  try{await Promise.all([renderCustomers(),loadAdminBackend(),loadAccountStats()]);}
- catch(e){notify("Account was deleted successfully, but the dashboard could not refresh: "+(e.message||"Unknown error"));}
+ catch(e){notify("Account was deleted, but the dashboard refresh failed: "+(e.message||"Unknown error"));}
 }
 function renderBookings(){
  const q=$("bookingSearch").value.toLowerCase(),f=$("bookingFilter").value,d=allData();
@@ -1003,7 +1004,7 @@ function renderTeam(){
 
 document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll("main section[id]").forEach(x=>x.classList.toggle("hidden",x.id!==b.dataset.tab));$("pageTitle").textContent=b.textContent.trim();}));
 function applyLanguage(){document.documentElement.lang=lang;try{localStorage.setItem("myamin_admin_language",lang)}catch(e){}document.querySelectorAll("[data-en][data-hi]").forEach(el=>{const val=el.getAttribute(lang==="hi"?"data-hi":"data-en");if(val!==null){const textNode=[...el.childNodes].find(n=>n.nodeType===Node.TEXT_NODE&&n.nodeValue.trim());if(el.children.length===0)el.textContent=val;else if(textNode)textNode.nodeValue=val;}});document.querySelectorAll("[data-en-placeholder][data-hi-placeholder]").forEach(el=>el.placeholder=el.getAttribute(lang==="hi"?"data-hi-placeholder":"data-en-placeholder"));$("langBtn").textContent=lang==="en"?"हिंदी":"English";if(lang==="hi"){document.querySelectorAll("#applicationFilter option").forEach(o=>o.textContent=({all:"सभी आवेदन",pending:"लंबित",approved:"स्वीकृत",rejected:"अस्वीकृत"})[o.value]||o.textContent);document.querySelectorAll("#bookingFilter option").forEach(o=>o.textContent=({all:"सभी बुकिंग",Pending:"लंबित",Confirmed:"पुष्टि", "In progress":"काम जारी",Completed:"पूरा",Cancelled:"रद्द"})[o.value]||o.textContent)}else{document.querySelectorAll("#applicationFilter option").forEach(o=>o.textContent=({all:"All applications",pending:"Pending",approved:"Approved",rejected:"Rejected"})[o.value]||o.textContent);document.querySelectorAll("#bookingFilter option").forEach(o=>o.textContent=({all:"All bookings",Pending:"Pending",Confirmed:"Confirmed","In progress":"In progress",Completed:"Completed",Cancelled:"Cancelled"})[o.value]||o.textContent)}}
-$("langBtn").onclick=event=>{event.preventDefault();lang=lang==="en"?"hi":"en";applyLanguage();try{refresh()}catch(error){console.warn("Admin refresh after language switch:",error)}};
+$("langBtn").addEventListener("click",event=>{event.preventDefault();lang=lang==="en"?"hi":"en";applyLanguage();const active=document.querySelector(".tabs .tab.active")?.dataset.tab;const rerender={applications:renderApplications,directory:renderDirectory,customers:renderCustomers,bookings:renderBookings,reports:renderReports,commission:renderCommission,payments:renderPayments,paymentRequests:renderPaymentRequests,activity:renderActivity,team:renderTeam};try{rerender[active]?.();}catch(error){console.warn("Admin section refresh after language switch:",error);}});
 $("teamMemberForm").addEventListener("submit",addTeamMember);
 $("teamTaskForm").addEventListener("submit",addTeamTask);
 $("teamFullAccess").addEventListener("change",toggleTeamFullAccess);
