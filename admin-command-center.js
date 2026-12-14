@@ -87,9 +87,10 @@
       <div class="cc-hero">
         <div class="cc-eyebrow">MYAMIN.COM · OWNER ONLY</div>
         <h2 style="margin:7px 0 5px">Advanced Command Center</h2>
-        <p class="cc-muted" style="margin:0">एक जगह से पूरे Administration के live status, प्रमुख modules और security health देखें। यह dashboard Supabase से सीधे read-only metrics लेता है; existing modules के permissions और data flows को नहीं बदलता।</p>
+        <p class="cc-muted" style="margin:0">यह Owner का मुख्य control dashboard है। यहाँ से आप वेबसाइट का हाल, Amin applications, bookings, payments, team और database records देख सकते हैं। नीचे दिए गए हर बड़े number पर tap करके उससे जुड़े records खोलें।</p>
         <div class="cc-actions"><button class="cc-btn" id="ccRefresh" type="button">↻ Refresh live status</button><span class="cc-status" id="ccConnection">Checking secure session…</span></div>
       </div>
+      <div class="cc-box" style="margin:14px 0"><h3 style="margin-top:0">इसे कैसे इस्तेमाल करें? · Quick guide</h3><ol style="margin:8px 0 8px 20px;line-height:1.8"><li><strong>Refresh live status:</strong> Supabase से नए counts और status लाता है।</li><li><strong>ऊपर के number cards:</strong> किसी card पर tap करें; संबंधित table records खुलेंगे।</li><li><strong>Owner Data Explorer:</strong> table चुनें → Load records दबाएँ → search करें → किसी row पर tap करके पूरी जानकारी देखें।</li><li><strong>Excel:</strong> Export ALL rows · Excel CSV से चुनी हुई पूरी table Excel में खोलें। Export all tables · JSON से सभी Owner-visible tables का backup-style data export करें।</li><li><strong>Live Operations Control:</strong> Bookings, payment requests और support tickets के status बदलें। हर बदलाव audit log में दर्ज होता है।</li><li><strong>Website Settings:</strong> केवल वही settings बदलें जिनकी key और value आपको समझ में आती हो।</li></ol><p class="cc-muted" style="margin:0">ध्यान दें: यह dashboard database export देता है, पूर्ण database backup या one-click restore नहीं। Password और authentication secrets कभी export नहीं होते।</p></div>
       <div class="cc-grid" id="ccMetrics"><div class="cc-card"><small>Dashboard status</small><strong>Loading…</strong></div></div>
       <div class="cc-layout">
         <div class="cc-box"><h3 style="margin-top:0">Website operations</h3><div id="ccOperations" class="cc-muted">Loading…</div></div>
@@ -165,28 +166,24 @@
         card("Team tasks",data.team_member_tasks,"Assigned work items")+
         card("Service categories",data.service_categories,"Configured service types");
       $("ccOperations").innerHTML =
-        row("Supabase project","ACTIVE_HEALTHY")+
-        row("Database tables", "25 public tables")+
-        row("Edge Functions","5 active")+
-        row("Website settings","Supabase-backed")+
-        row("Realtime support updates","Configured · runtime test pending","warn")+
-        row("Backup / restore controls","Not implemented", "warn");
+        row("Supabase database","Connected · live counts loaded")+
+        row("Owner identity and membership","Verified for this session")+
+        row("Tables with live counts",tables.length+" tables")+
+        row("Data Explorer","Select table → Load records")+
+        row("Excel export","CSV for selected table · JSON for all tables")+
+        row("Full backup / one-click restore","Not available in this dashboard","warn");
       $("ccSecurity").innerHTML =
-        row("Owner identity + active membership","Verified")+
-        row("Owner password + Passkey gate","Existing guard active")+
-        row("Leaked-password protection","Disabled · enable in Auth settings","warn")+
-        row("Public SECURITY DEFINER RPCs","2 flagged for review","warn")+
-        row("RLS enabled without policy","1 table · service-role-only candidate","warn")+
-        row("RLS policy performance advisories","22 findings","warn")+
-        row("Multiple permissive RLS policies","35 findings","warn")+
-        row("Unused indexes","7 candidates","warn");
+        row("Owner-only access","Verified for this session")+
+        row("Password visibility","Passwords are hashed; never readable")+
+        row("Auth leaked-password protection","Disabled in Supabase settings","warn")+
+        row("Database security review","Security Advisor warnings need review","warn")+
+        row("Sensitive credential export","Excluded from Owner exports");
       $("ccPlatform").innerHTML =
-        row("Database engine","PostgreSQL 17")+
-        row("Supabase region","ap-southeast-1")+
-        row("Dashboard source","GitHub main · Pages deployed")+
-        row("Automated backup export","Not verified","warn")+
-        row("Disaster recovery restore drill","Not performed","warn")+
-        row("Payments gateway / bank webhook","Not connected","warn");
+        row("Live database counts","Loaded from Supabase")+
+        row("Realtime updates","Runtime delivery test pending","warn")+
+        row("Automated backup schedule","Not verified","warn")+
+        row("Restore drill","Not performed","warn")+
+        row("Payment settlement","Website records do not verify bank settlement","warn");
       $("ccInventory").innerHTML = tables.map(t=>card(t.replaceAll("_"," "),data[t],data[t]==="server-only"?"Restricted server-side table":"Secure backend row count",t)).join("");
       $("ccUpdated").textContent = "Last refreshed: "+fmtTime(new Date().toISOString())+". Counts are retrieved through the Owner-verified Edge Function.";
       if (connection) {connection.textContent="Owner verified · Supabase live";connection.className="cc-status";}
