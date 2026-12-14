@@ -219,7 +219,7 @@ async function nearbyGeocodeAmin(a){
  if(String(a.district||"").trim().toLowerCase()==="begusarai"&&String(a.state||"").trim().toLowerCase()==="bihar")return [25.4139,86.1349];
  return null;
 }
-async function refreshNearbyAmins(userLat=null,userLng=null){
+async function refreshNearbyAmins(userLat=null,userLng=null,searchOptions={}){
  const mapReady=initNearbyMap();
  if(window.L&&nearbyMapInstance){nearbyAminMarkers.forEach(m=>nearbyMapInstance.removeLayer(m));}
  nearbyAminMarkers=[];
@@ -227,8 +227,7 @@ async function refreshNearbyAmins(userLat=null,userLng=null){
  if(list)list.innerHTML='<div class="nearby-card" role="status">Loading approved Amin profiles from Supabase…</div>';
  try{
   const client=await waitForMyAminSupabase();if(!client)throw new Error("Supabase connection did not initialize. Refresh the page and try again.");
-  const {data,error}=await client.rpc("get_public_amin_directory");
-  if(error)throw error;
+  const {data,error}=await client.rpc("get_public_amin_directory");if(error)throw error;
   const records=(data||[]).map(a=>({
    profileId:a.profile_uid,name:a.display_name,phone:a.phone,whatsapp:a.whatsapp,
    state:a.state,district:a.district,place:a.place,description:a.experience,
@@ -236,49 +235,59 @@ async function refreshNearbyAmins(userLat=null,userLng=null){
    locationSharedAt:a.location_shared_at,rating:Number(a.rating)||0,reviewCount:Number(a.review_count)||0
   }));
   if(!records.length){if(list)list.innerHTML='<div class="nearby-card"><strong>No approved Amin profiles yet.</strong><small>Only approved and active Amin profiles appear here. New registrations must be approved by Admin first.</small></div>';nearbySetStatus("No approved and active Amin profiles are available yet.");return;}
-  // Render the approved directory immediately. Map/geocoder delays must never hide Amin profiles.
-  if(list)list.innerHTML=records.map(a=>{
-   const id=safe(a.profileId),phone=String(a.phone||"").replace(/[^0-9+]/g,""),wa=String(a.whatsapp||a.phone||"").replace(/[^0-9]/g,"");
-   return '<div class="nearby-card"><strong>'+safe(a.name)+'</strong><small>★ '+(a.reviewCount?a.rating+"/5 · "+a.reviewCount+" review(s)":"No ratings yet")+'</small><small>'+safe([a.place,a.district,a.state].filter(Boolean).join(", "))+' · Registered area</small><div class="amin-action-row"><button class="btn btn-outline btn-small" type="button" onclick="openDirectoryAminProfile(\''+id+'\')">View profile</button><button class="btn btn-green btn-small" type="button" onclick="prefillBooking(\''+id+'\')">Book</button>'+(phone?'<a class="btn btn-outline btn-small" href="tel:'+phone+'">Call</a>':"")+(wa?'<a class="btn btn-outline btn-small" target="_blank" rel="noopener" href="https://wa.me/'+wa+'">WhatsApp</a>':"")+'</div></div>';
-  }).join("");
-  nearbySetStatus("Showing "+records.length+" approved Amin profile(s). Loading map pins…");
   const found=await Promise.all(records.map(async a=>{
-   const hasExactGps=!!a.locationSharedAt&&Date.now()-Date.parse(a.locationSharedAt)<90000&&a.latitude!==null&&a.latitude!==undefined&&a.longitude!==null&&a.longitude!==undefined&&Number.isFinite(Number(a.latitude))&&Number.isFinite(Number(a.longitude));
-   let point=hasExactGps?[Number(a.latitude),Number(a.longitude)]:await nearbyGeocodeAmin(a);
+   const exact=!!a.locationSharedAt&&Date.now()-Date.parse(a.locationSharedAt)<90000&&a.latitude!==null&&a.latitude!==undefined&&a.longitude!==null&&a.longitude!==undefined&&Number.isFinite(Number(a.latitude))&&Number.isFinite(Number(a.longitude));
+   let point=exact?[Number(a.latitude),Number(a.longitude)]:await nearbyGeocodeAmin(a);
    if(point&&!point.every(Number.isFinite))point=null;
-   return {a,point,hasExactGps};
+   return {a,point,hasExactGps:exact,distance:Infinity};
   }));
-  // Draw all Amin pins together after geocoding; the profile list remains independent of map tiles.
+  if(userLat!==null&&userLng!==null){
+   const rad=v=>v*Math.PI/180;
+   found.forEach(x=>{if(!x.point)return;const dl=rad(x.point[0]-userLat),dn=rad(x.point[1]-userLng),q=Math.sin(dl/2)**2+Math.cos(rad(userLat))*Math.cos(rad(x.point[0]))*Math.sin(dn/2)**2;x.distance=6371*2*Math.atan2(Math.sqrt(q),Math.sqrt(1-q));});
+   found.sort((a,b)=>(a.distance??Infinity)-(b.distance??Infinity));
+  }
+  let visible=found;
+  if(searchOptions?.filterNearby){
+   const normalize=value=>String(value||"").normalize("NFKD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().replace(/[^a-z0-9\\s]/g," ").replace(/\\s+/g," ").trim();
+   const query=normalize(searchOptions.query||"");
+   const tokens=query.split(" ").filter(Boolean);
+   visible=found.filter(x=>{
+    const registered=normalize([x.a.place,x.a.district,x.a.state].filter(Boolean).join(" "));
+    const exactArea=tokens.length>0&&tokens.every(token=>registered.includes(token));
+    return exactArea||(Number.isFinite(x.distance)&&x.distance<=100);
+   });
+  }
   if(window.L&&nearbyMapInstance){
-   found.forEach(x=>{
+   visible.forEach(x=>{
     if(!x.point)return;
-    const marker=L.marker(x.point,{icon:nearbyAminIcon()}).addTo(nearbyMapInstance).bindPopup("<strong>"+safe(x.a.name)+"</strong><br>"+safe([x.a.place,x.a.district,x.a.state].filter(Boolean).join(", "))+"<br><small>"+(x.hasExactGps?"Amin voluntarily shared GPS":"Approximate registered area")+"</small>");
+    const marker=L.marker(x.point,{icon:nearbyAminIcon()}).addTo(nearbyMapInstance)
+     .bindPopup("<strong>"+safe(x.a.name)+"</strong><br><small>Profile ID: "+safe(x.a.profileId)+"</small><br>"+safe([x.a.place,x.a.district,x.a.state].filter(Boolean).join(", "))+"<br><small>"+(x.hasExactGps?"Amin voluntarily shared GPS":"Approximate registered area")+"</small>");
     nearbyAminMarkers.push(marker);
    });
   }
-  if(userLat!==null&&userLng!==null){found.forEach(x=>{if(!x.point){x.distance=Infinity;return;}const rad=v=>v*Math.PI/180,dl=rad(x.point[0]-userLat),dn=rad(x.point[1]-userLng),q=Math.sin(dl/2)**2+Math.cos(rad(userLat))*Math.cos(rad(x.point[0]))*Math.sin(dn/2)**2;x.distance=6371*2*Math.atan2(Math.sqrt(q),Math.sqrt(1-q));});found.sort((a,b)=>(a.distance??Infinity)-(b.distance??Infinity));}
-  const ratingOrder=[...found].filter(x=>x.a.reviewCount>0).sort((a,b)=>b.a.rating-a.a.rating||b.a.reviewCount-a.a.reviewCount);
-  if(list)list.innerHTML=found.map(x=>{
+  const ratingOrder=[...visible].filter(x=>x.a.reviewCount>0).sort((a,b)=>b.a.rating-a.a.rating||b.a.reviewCount-a.a.reviewCount);
+  if(list)list.innerHTML=visible.map(x=>{
    const id=safe(x.a.profileId),rank=x.a.reviewCount?"Rating rank #"+(ratingOrder.findIndex(y=>y.a.profileId===x.a.profileId)+1):"Not ranked yet";
    const phone=String(x.a.phone||"").replace(/[^0-9+]/g,""),wa=String(x.a.whatsapp||x.a.phone||"").replace(/[^0-9]/g,"");
-   return '<div class="nearby-card"><strong>'+safe(x.a.name)+'</strong><small>★ '+(x.a.reviewCount?x.a.rating+"/5 · "+x.a.reviewCount+" review(s)":"No ratings yet")+' · '+rank+'</small><small>'+safe([x.a.place,x.a.district,x.a.state].filter(Boolean).join(", "))+' · '+(Number.isFinite(x.distance)?x.distance.toFixed(1)+" km away":x.a.locationSharedAt?"GPS shared":"Approximate area")+'</small><br><small>'+(x.a.locationSharedAt?"GPS shared by Amin":"Registered area estimate")+'</small><div class="amin-action-row"><button class="btn btn-outline btn-small" type="button" onclick="openDirectoryAminProfile(\''+id+'\')">View profile</button><button class="btn btn-green btn-small" type="button" onclick="prefillBooking(\''+id+'\')">Book</button>'+(phone?'<a class="btn btn-outline btn-small" href="tel:'+phone+'">Call</a>':"")+(wa?'<a class="btn btn-outline btn-small" target="_blank" rel="noopener" href="https://wa.me/'+wa+'">WhatsApp</a>':"")+'</div></div>';
-  }).join("")||'<div class="nearby-card"><strong>Could not locate Amin areas.</strong><small>Profiles need a recognizable village/city and district so the map can estimate their area.</small></div>';
+   const distance=Number.isFinite(x.distance)?x.distance.toFixed(1)+" km away":x.hasExactGps?"GPS shared":"Approximate registered area";
+   return '<div class="nearby-card"><strong>'+safe(x.a.name)+'</strong><small>Profile ID: '+id+'</small><small>★ '+(x.a.reviewCount?x.a.rating+"/5 · "+x.a.reviewCount+" review(s)":"No ratings yet")+' · '+rank+'</small><small>'+safe([x.a.place,x.a.district,x.a.state].filter(Boolean).join(", "))+' · '+distance+'</small><div class="amin-action-row"><button class="btn btn-outline btn-small" type="button" onclick="openDirectoryAminProfile(\\''+id+'\\')">View profile</button><button class="btn btn-green btn-small" type="button" onclick="prefillBooking(\\''+id+'\\')">Book</button>'+(phone?'<a class="btn btn-outline btn-small" href="tel:'+phone+'">Call</a>':"")+(wa?'<a class="btn btn-outline btn-small" target="_blank" rel="noopener" href="https://wa.me/'+wa+'">WhatsApp</a>':"")+'</div></div>';
+  }).join("")||(searchOptions?.filterNearby?'<div class="nearby-card"><strong>No approved Amin found near this location.</strong><small>Try a nearby village, town, district or PIN code. Results include exact registered-area matches and approximate locations within 100 km.</small></div>':'<div class="nearby-card"><strong>Could not locate Amin areas.</strong><small>Profiles need a recognizable village/city and district so the map can estimate their area.</small></div>');
   if(window.L&&nearbyMapInstance){
-   const points=found.filter(x=>x.point).map(x=>x.point);
+   const points=visible.filter(x=>x.point).map(x=>x.point);
    const liveUserPoint=(userLat!==null&&userLng!==null)?[Number(userLat),Number(userLng)]:(Array.isArray(window.nearbyLastCustomerPosition)?window.nearbyLastCustomerPosition:null);
    if(liveUserPoint&&liveUserPoint.every(Number.isFinite)){
-    if(!nearbyCustomerMarker)nearbyCustomerMarker=L.marker(liveUserPoint,{icon:nearbyCustomerIcon(),title:"Your live location",zIndexOffset:1000}).addTo(nearbyMapInstance);
+    if(!nearbyCustomerMarker)nearbyCustomerMarker=L.marker(liveUserPoint,{icon:nearbyCustomerIcon(),title:searchOptions?.filterNearby?"Selected search location":"Your live location",zIndexOffset:1000}).addTo(nearbyMapInstance);
     else nearbyCustomerMarker.setLatLng(liveUserPoint);
-    nearbyCustomerMarker.bindPopup("<strong>Your live location</strong><br>Red marker");
+    nearbyCustomerMarker.bindPopup(searchOptions?.filterNearby?"<strong>Selected search location</strong><br>Red marker":"<strong>Your live location</strong><br>Red marker");
     const bounds=L.latLngBounds([liveUserPoint,...points]);nearbyMapInstance.fitBounds(bounds.pad(.18),{maxZoom:13});
    }else if(points.length){nearbyMapInstance.fitBounds(L.latLngBounds(points).pad(.2),{maxZoom:13});}
   }
-  if(!window.L&&!mapReady){nearbySetStatus("Amin profiles loaded, but the Leaflet map engine is still loading. Tap Use my live location to retry the map.");}
-  nearbySetStatus("Showing "+found.length+" of "+records.length+" approved and active Amin profile(s). Blue pins show GPS only when an Amin has shared it; otherwise they show an approximate registered area.");
+  if(!window.L&&!mapReady)nearbySetStatus("Amin profiles loaded, but the Leaflet map engine is still loading. Tap Use my live location to retry the map.");
+  else if(searchOptions?.filterNearby)nearbySetStatus("Showing "+visible.length+" nearby / matching Amin profile(s) out of "+records.length+" approved profiles. Profile IDs are shown on every card. Approximate areas are not live GPS.");
+  else nearbySetStatus("Showing "+visible.length+" of "+records.length+" approved and active Amin profile(s). Blue pins show GPS only when an Amin has shared it; otherwise they show an approximate registered area.");
  }catch(error){
   if(list)list.innerHTML='<div class="nearby-card"><strong>Nearby Amin list could not load.</strong><small>'+safe(error.message||"Please check your connection and try again.")+'</small></div>';
-  nearbySetStatus("Nearby Amin search failed: "+(error.message||"Please try again."));
-  console.error("Nearby Amin search:",error);
+  nearbySetStatus("Nearby Amin search failed: "+(error.message||"Please try again."));console.error("Nearby Amin search:",error);
  }
 }
 
