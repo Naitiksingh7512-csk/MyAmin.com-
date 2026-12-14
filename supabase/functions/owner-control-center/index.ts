@@ -98,8 +98,16 @@ Deno.serve(async (req: Request) => {
     }
 
     if (action === "account_detail") {
-      const userId = String(body.user_id || "");
-      if (!/^[0-9a-f-]{36}$/i.test(userId)) return reply({ error: "Invalid account ID" }, 400);
+      let userId = String(body.user_id || "");
+      const profileUid = String(body.profile_uid || "").trim();
+      if (profileUid) {
+        if (profileUid.length > 80) return reply({ error: "Invalid Amin profile ID" }, 400);
+        const { data: linkedAmin, error: linkedAminError } = await root.from("amin_profiles").select("user_id").eq("profile_uid", profileUid).maybeSingle();
+        if (linkedAminError) return reply({ error: "Amin profile lookup failed: " + linkedAminError.message }, 400);
+        if (!linkedAmin?.user_id) return reply({ error: "Amin profile not found for ID " + profileUid }, 404);
+        userId = linkedAmin.user_id;
+      }
+      if (!/^[0-9a-f-]{36}$/i.test(userId)) return reply({ error: "Invalid account ID or Amin profile ID" }, 400);
       const [{ data: profile, error: profileError }, { data: amin, error: aminError }, { data: addresses, error: addressError }, { data: bookings, error: bookingError }, { data: payments, error: paymentError }, { data: requests, error: requestError }, { data: reviews, error: reviewError }, { data: authResult, error: authError }] = await Promise.all([
         root.from("user_profiles").select("*").eq("id", userId).maybeSingle(),
         root.from("amin_profiles").select("id,user_id,profile_uid,display_name,phone,whatsapp,state,district,place,business_reference,experience,services,photo_path,upi_id,upi_qr_path,approval_status,created_at,updated_at,location_lat,location_lng,location_shared_at,account_status,video_call_enabled,instagram_url,facebook_url,youtube_url").eq("user_id", userId).maybeSingle(),
@@ -145,8 +153,16 @@ Deno.serve(async (req: Request) => {
     }
 
     if (action === "delete_account") {
-      const userId = String(body.user_id || "");
-      if (!/^[0-9a-f-]{36}$/i.test(userId)) return reply({ error: "Invalid account ID" }, 400);
+      let userId = String(body.user_id || "");
+      const profileUid = String(body.profile_uid || "").trim();
+      if (profileUid) {
+        if (profileUid.length > 80) return reply({ error: "Invalid Amin profile ID" }, 400);
+        const { data: linkedAmin, error: linkedAminError } = await root.from("amin_profiles").select("user_id").eq("profile_uid", profileUid).maybeSingle();
+        if (linkedAminError) return reply({ error: "Amin profile lookup failed: " + linkedAminError.message }, 400);
+        if (!linkedAmin?.user_id) return reply({ error: "Amin profile not found for ID " + profileUid }, 404);
+        userId = linkedAmin.user_id;
+      }
+      if (!/^[0-9a-f-]{36}$/i.test(userId)) return reply({ error: "Invalid account ID or Amin profile ID" }, 400);
       if (userId === OWNER_ID) return reply({ error: "The Owner account cannot be deleted from Administration." }, 403);
       const { data: member, error: memberError } = await root.from("admin_team_members")
         .select("user_id").eq("user_id", userId).maybeSingle();
