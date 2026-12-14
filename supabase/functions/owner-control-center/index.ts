@@ -144,6 +144,22 @@ Deno.serve(async (req: Request) => {
       return reply({ success: true, user_id: userId, status });
     }
 
+    if (action === "delete_account") {
+      const userId = String(body.user_id || "");
+      if (!/^[0-9a-f-]{36}$/i.test(userId)) return reply({ error: "Invalid account ID" }, 400);
+      if (userId === OWNER_ID) return reply({ error: "The Owner account cannot be deleted from Administration." }, 403);
+      const { data: member, error: memberError } = await root.from("admin_team_members")
+        .select("user_id").eq("user_id", userId).maybeSingle();
+      if (memberError) return reply({ error: memberError.message }, 400);
+      if (member) return reply({ error: "Remove or transfer this team member through Secure Team Manager first." }, 409);
+      const { data: existing, error: lookupError } = await root.auth.admin.getUserById(userId);
+      if (lookupError || !existing?.user) return reply({ error: lookupError?.message || "Account not found" }, 404);
+      const { error: deleteError } = await root.auth.admin.deleteUser(userId);
+      if (deleteError) return reply({ error: "Account deletion failed: " + deleteError.message }, 400);
+      await audit("account_permanently_deleted","auth_user",userId,{email:existing.user.email||null});
+      return reply({ success: true, user_id: userId, deleted: true });
+    }
+
     if (action === "set_amin_approval") {
       const profileUid = String(body.profile_uid || "");
       const status = String(body.status || "");
