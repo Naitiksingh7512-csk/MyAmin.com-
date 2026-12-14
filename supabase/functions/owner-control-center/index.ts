@@ -121,15 +121,19 @@ Deno.serve(async (req: Request) => {
       const err = profileError || aminError || addressError || bookingError || paymentError || requestError || reviewError || authError;
       if (err) return reply({ error: "Account detail lookup failed: " + err.message }, 400);
       if (!profile && !amin) return reply({ error: "Account not found" }, 404);
-      const { data: activity, error: activityError } = await root.from("admin_audit_logs")
-        .select("id,actor_user_id,action,target_type,target_id,metadata,created_at")
-        .in("target_id",[userId,...(amin?.profile_uid?[amin.profile_uid]:[])])
-        .order("created_at",{ascending:false}).limit(100);
-      if (activityError) return reply({ error: "Amin activity lookup failed: " + activityError.message }, 400);
+      const bookingIds=(bookings||[]).map((b:any)=>b.id).filter(Boolean);
+      const [{data:activity,error:activityError},{data:notifications,error:notificationError},{data:messages,error:messageError},{data:calls,error:callError}] = await Promise.all([
+        root.from("admin_audit_logs").select("id,actor_user_id,action,target_type,target_id,metadata,created_at").in("target_id",[userId,...(amin?.profile_uid?[amin.profile_uid]:[])]).order("created_at",{ascending:false}).limit(100),
+        root.from("notifications").select("*").eq("user_id",userId).order("created_at",{ascending:false}).limit(100),
+        bookingIds.length?root.from("booking_messages").select("*").in("booking_id",bookingIds).order("created_at",{ascending:false}).limit(200):Promise.resolve({data:[],error:null}),
+        bookingIds.length?root.from("booking_calls").select("*").in("booking_id",bookingIds).order("created_at",{ascending:false}).limit(100):Promise.resolve({data:[],error:null})
+      ]);
+      const detailError=activityError||notificationError||messageError||callError;
+      if (detailError) return reply({ error: "Amin activity lookup failed: " + detailError.message }, 400);
       await audit("owner_account_detail_viewed","auth_user",userId,{has_amin_profile:!!amin});
       return reply({ success:true, account:{
         auth:{email:authResult?.user?.email||null,phone:authResult?.user?.phone||null,created_at:authResult?.user?.created_at||null,last_sign_in_at:authResult?.user?.last_sign_in_at||null,email_confirmed_at:authResult?.user?.email_confirmed_at||null,user_metadata:authResult?.user?.user_metadata||{},app_metadata:authResult?.user?.app_metadata||{},providers:authResult?.user?.app_metadata?.providers||[]},
-        profile,amin_profile:amin,addresses:addresses||[],bookings:bookings||[],payment_records:payments||[],amin_payment_requests:requests||[],amin_reviews:reviews||[],activity:activity||[]
+        profile,amin_profile:amin,addresses:addresses||[],bookings:bookings||[],payment_records:payments||[],amin_payment_requests:requests||[],amin_reviews:reviews||[],activity:activity||[],notifications:notifications||[],booking_messages:messages||[],booking_calls:calls||[]
       }});
     }
 
