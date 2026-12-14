@@ -1491,7 +1491,7 @@ $("ownerTeleportMenuButton")?.addEventListener("click",async()=>{
  try{
   if(!client?.auth)throw new Error("Secure sign-in is not ready. Reload the website.");
   button.disabled=true;
-  const {data,error}=await client.auth.signInWithPasskey({options:{mediation:"required"}});if(error)throw error;
+  const {data,error}=await client.auth.signInWithPasskey();if(error)throw error;
   const user=data?.user||data?.session?.user;
   if(user?.id!==ownerId||user.app_metadata?.role!=="admin"){await client.auth.signOut();throw new Error("Owner Admin passkey was not verified.");}
   const {data:member,error:memberError}=await client.from("admin_team_members").select("role,status").eq("user_id",ownerId).maybeSingle();
