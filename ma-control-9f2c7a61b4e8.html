@@ -295,7 +295,7 @@ body>header.top .brand{display:flex!important;align-items:center!important;justi
 body>header.top .brand img{display:block!important;flex:0 0 150px!important;width:150px!important;height:52px!important;max-height:52px!important;object-fit:contain!important;object-position:left center!important;margin:0!important}
 body>header.top .top-actions{display:flex!important;align-items:center!important;justify-content:flex-end!important;gap:9px!important;margin-left:auto!important;flex:0 0 auto!important}
 @media(max-width:650px){body>header.top{padding:12px 14px!important;gap:10px!important}body>header.top .brand{width:100%!important;margin:0!important}body>header.top .brand img{flex-basis:116px!important;width:116px!important;height:44px!important}body>header.top .top-actions{width:100%!important;margin:0!important;justify-content:flex-start!important}}
-</style></head>
+</style><style id="admin-final-polish">header.top{width:100%!important;max-width:none!important;margin:0!important;padding:16px clamp(14px,2.4vw,34px)!important;display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:18px!important;flex-wrap:wrap!important}header.top .brand{margin:0 auto 0 0!important;display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:14px!important;min-width:0!important}header.top .brand img{width:154px!important;height:54px!important;flex:0 0 154px!important;object-fit:contain!important;object-position:left center!important}header.top .top-actions{margin-left:auto!important;display:flex!important;align-items:center!important;justify-content:flex-end!important;gap:9px!important;flex-wrap:wrap!important}nav.tabs{display:flex!important;gap:8px!important;overflow-x:auto!important;overscroll-behavior-x:contain!important;padding:9px!important;position:sticky!important;top:0!important;z-index:50!important;background:#f6f5ffef!important;backdrop-filter:blur(12px)!important}nav.tabs .tab{white-space:nowrap!important;flex:0 0 auto!important;border-radius:999px!important}.panel{scroll-margin-top:80px!important}.amin-detail-overlay{padding:clamp(8px,2vw,24px)!important}.amin-detail-dialog{width:min(1120px,100%)!important;max-height:92dvh!important;border-radius:20px!important;padding:clamp(14px,2vw,24px)!important}@media(max-width:680px){header.top{align-items:flex-start!important;padding:12px 14px!important}header.top .brand{width:100%!important}header.top .brand img{width:116px!important;height:44px!important;flex-basis:116px!important}header.top .top-actions{width:100%!important;margin:0!important;justify-content:flex-start!important}nav.tabs{top:0!important}}</style></head>
 <body><div id="adminBootGate" class="admin-boot-gate"><div><h2>My Amin Admin</h2><p>Secure Admin password, session और Passkey verification जाँची जा रही है…</p></div></div>
 <header class="top"><div class="brand"><img src="/assets/myamin-logo.svg?v=20261204-admin-logo" alt="MyAmin original logo" width="150" height="48" onerror="this.onerror=null;this.src='/assets/myamin-original-logo.jpg?v=20261204-admin-logo'"><div><strong data-en="Administration" data-hi="प्रशासन">Administration</strong><small data-en="My Amin control centre" data-hi="My Amin नियंत्रण केंद्र">My Amin control centre</small><small style="display:block;margin-top:5px;color:#d8fff0;font-weight:800;letter-spacing:.3px">Owner ID: Naitiksingh@7512-csk</small></div></div><div class="top-actions"><button id="topAdminCardBtn" type="button">🪪 Admin ID Card</button><button id="langBtn" type="button">हिंदी</button><button type="button" onclick="location.href='index.html'" data-en="← Website" data-hi="← वेबसाइट">← Website</button></div></header>
 <main class="wrap">
@@ -833,11 +833,10 @@ async function setAmin(id,action){
  }catch(e){notify("Amin update failed: "+(e.message||"Unknown error"));if(button)button.disabled=false;}
 }
 async function showAminMoreDetails(profileUid){
+ const trigger=window.event?.currentTarget;if(trigger)trigger.disabled=true;
  try{
   const client=window.myAminSupabase;if(!client)throw new Error("Supabase connection missing");
-  const amin=read(DB.amins,[]).find(x=>String(x.profileId||x.id)===String(profileUid));
-  if(!amin?.userId)throw new Error("Amin account link was not found. Refresh Administration data and try again.");
-  const {data,error}=await client.functions.invoke("owner-control-center",{body:{action:"account_detail",user_id:amin.userId}});
+  const {data,error}=await client.functions.invoke("owner-control-center",{body:{action:"account_detail",profile_uid:String(profileUid)}});
   if(error)throw error;if(!data?.success||!data.account)throw new Error(data?.error||"Could not load the complete Amin report.");
   const a=data.account,sections=[["Amin profile",a.amin_profile],["Registered account",a.profile],["Login & security information",a.auth],["Saved addresses",a.addresses],["Bookings & work history",a.bookings],["Payment records",a.payment_records],["Payment requests",a.amin_payment_requests],["Customer reviews",a.amin_reviews]];
   const field=(k,v)=>'<div class="amin-detail-field"><small>'+esc(k.replace(/_/g," "))+'</small><div>'+esc(v===null||v===undefined||v===""?"—":typeof v==="object"?JSON.stringify(v,null,2):String(v))+'</div></div>';
@@ -847,12 +846,19 @@ async function showAminMoreDetails(profileUid){
   overlay.querySelector("#aminMoreDetailTitle").textContent=(a.amin_profile?.display_name||amin.name||"Amin")+" · "+(a.amin_profile?.profile_uid||profileUid);
   overlay.querySelector("#aminMoreDetailBody").innerHTML=body;
  }catch(e){notify("Could not open Amin details: "+(e.message||"Unknown error"));}
+ finally{if(trigger)trigger.disabled=false;}
 }
 function renderDirectory(){const q=$("directorySearch").value.toLowerCase(),f=$("directoryFilter").value,d=allData(),list=d.amins.filter(a=>(f==="all"||statusOf(a)===f)&&[a.name,a.profileId,a.phone,a.district,a.place,a.state].join(" ").toLowerCase().includes(q));$("directoryRows").innerHTML=list.length?list.map(a=>'<tr><td><strong>'+esc(a.name)+'</strong><small>'+esc(a.profileId||"")+'</small></td><td>'+esc(a.phone||"—")+'<br><small>'+esc(a.whatsapp||"")+'</small></td><td>'+esc([a.place,a.district,a.state].filter(Boolean).join(", "))+'</td><td>'+((a.upiId||a.upiQr)?'<span class="pill approved">'+tr("added")+'</span>':'<span class="pill">'+tr("not added")+'</span>')+'</td><td><span class="pill '+statusOf(a)+'">'+tr(statusOf(a))+'</span></td><td><button class="btn outline" onclick="showAminMoreDetails('+JSON.stringify(a.profileId||a.id||"")+')">More Details</button> <button class="btn soft" onclick="messageAmin('+JSON.stringify(a.profileId||a.id||"")+')">'+(lang==="hi"?"Message":"Message")+'</button> <button class="btn danger" onclick="deleteAmin('+JSON.stringify(a.profileId||a.id||"")+')">'+(lang==="hi"?"Delete":"Delete")+'</button></td></tr>').join(""):'<tr><td colspan="6"><div class="empty"><b>No Amin profiles found</b></div></td></tr>'}
 async function deleteAmin(id){
  const a=read(DB.amins,[]).find(x=>String(x.profileId||x.id)===String(id));
- if(!a||!a.userId){notify("Amin account not found.");return;}
- await deleteAccount(a.userId,a.name||"Amin");
+ if(!confirm("Permanently delete Amin profile "+String(id)+" and its linked account, bookings, messages and payment records? This cannot be undone."))return;
+ try{
+  const client=window.myAminSupabase;if(!client)throw new Error("Supabase connection missing");
+  const {data,error}=await client.functions.invoke("owner-control-center",{body:{action:"delete_account",profile_uid:String(id)}});
+  if(error){let detail=error.message||"Owner operation failed.";if(error.context?.clone){try{const payload=await error.context.clone().json();detail=payload.error||payload.message||detail;}catch{}}throw new Error(detail);}
+  if(!data?.success||!data.deleted)throw new Error(data?.error||"Server did not confirm deletion.");
+  notify("Amin account permanently deleted.");await loadAdminBackend();
+ }catch(e){notify("Amin deletion failed: "+(e.message||"Unknown error"));}
 }
 
 async function renderCustomers(){
@@ -1021,7 +1027,7 @@ function applyLanguage(){
  $("langBtn").textContent=lang==="en"?"हिंदी":"English";
  $("langBtn").setAttribute("aria-label",lang==="en"?"Switch Administration to Hindi":"Switch Administration to English");
 }
-$("langBtn").addEventListener("click",event=>{event.preventDefault();lang=lang==="en"?"hi":"en";applyLanguage();const active=document.querySelector(".tabs .tab.active")?.dataset.tab;const rerender={applications:renderApplications,directory:renderDirectory,customers:renderCustomers,bookings:renderBookings,reports:renderReports,commission:renderCommission,payments:renderPayments,paymentRequests:renderPaymentRequests,activity:renderActivity,team:renderTeam};try{rerender[active]?.();}catch(error){console.warn("Admin section refresh after language switch:",error);}});
+$("langBtn").addEventListener("click",async event=>{event.preventDefault();lang=lang==="en"?"hi":"en";applyLanguage();const active=document.querySelector(".tabs .tab.active")?.dataset.tab;try{refresh();applyLanguage();const rerender={applications:renderApplications,directory:renderDirectory,customers:renderCustomers,bookings:renderBookings,reports:renderReports,commission:renderCommission,payments:renderPayments,paymentRequests:renderPaymentRequests,activity:renderActivity,team:renderTeam};await rerender[active]?.();applyLanguage();}catch(error){console.warn("Admin language refresh:",error);}});
 $("teamMemberForm").addEventListener("submit",addTeamMember);
 $("teamTaskForm").addEventListener("submit",addTeamTask);
 $("teamFullAccess").addEventListener("change",toggleTeamFullAccess);
