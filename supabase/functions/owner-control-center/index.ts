@@ -154,9 +154,72 @@ Deno.serve(async (req: Request) => {
       if (member) return reply({ error: "Remove or transfer this team member through Secure Team Manager first." }, 409);
       const { data: existing, error: lookupError } = await root.auth.admin.getUserById(userId);
       if (lookupError || !existing?.user) return reply({ error: lookupError?.message || "Account not found" }, 404);
-      const { error: deleteError } = await root.auth.admin.deleteUser(userId);
-      if (deleteError) return reply({ error: "Account deletion failed: " + deleteError.message }, 400);
-      await audit("account_permanently_deleted","auth_user",userId,{email:existing.user.email||null});
+      const run = async (label: string, result: { error: { message: string } | null }) => {
+        if (result.error) throw new Error(label + ": " + result.error.message);
+      };
+      try {
+        const { data: bookingRows, error: bookingLookupError } = await root.from("bookings")
+          .select("id").or("customer_user_id.eq." + userId + ",amin_user_id.eq." + userId);
+        if (bookingLookupError) throw bookingLookupError;
+        const bookingIds = (bookingRows || []).map(x => x.id);
+        const { data: callRows, error: callLookupError } = await root.from("booking_calls")
+          .select("id").or("caller_user_id.eq." + userId + ",callee_user_id.eq." + userId);
+        if (callLookupError) throw callLookupError;
+        const callIds = [...new Set([...(callRows || []).map(x => x.id)])];
+        if (bookingIds.length) {
+          const { data: callsForBookings, error } = await root.from("booking_calls").select("id").in("booking_id", bookingIds);
+          if (error) throw error;
+          callIds.push(...(callsForBookings || []).map(x => x.id));
+        }
+        const uniqueCallIds = [...new Set(callIds)];
+        if (uniqueCallIds.length) await run("Delete call signals", await root.from("booking_call_signals").delete().in("call_id", uniqueCallIds));
+        await run("Delete user's call signals", await root.from("booking_call_signals").delete().eq("sender_user_id", userId));
+        if (bookingIds.length) {
+          await run("Delete booking messages", await root.from("booking_messages").delete().in("booking_id", bookingIds));
+          await run("Delete booking payment records", await root.from("payment_records").delete().in("booking_id", bookingIds));
+          await run("Delete booking reviews", await root.from("amin_reviews").delete().in("booking_id", bookingIds));
+          await run("Delete booking calls", await root.from("booking_calls").delete().in("booking_id", bookingIds));
+        }
+        await run("Delete user's sent messages", await root.from("booking_messages").delete().eq("sender_user_id", userId));
+        if (uniqueCallIds.length) await run("Delete user's calls", await root.from("booking_calls").delete().in("id", uniqueCallIds));
+        await run("Delete user's payment records", await root.from("payment_records").delete().or("payer_user_id.eq." + userId + ",payee_user_id.eq." + userId));
+        await run("Delete user's reviews", await root.from("amin_reviews").delete().or("customer_user_id.eq." + userId + ",amin_user_id.eq." + userId));
+        await run("Delete user's favourites", await root.from("amin_favorites").delete().or("customer_user_id.eq." + userId + ",amin_user_id.eq." + userId));
+        await run("Delete linked bookings", await root.from("bookings").delete().or("customer_user_id.eq." + userId + ",amin_user_id.eq." + userId));
+        const { data: tickets, error: ticketLookupError } = await root.from("support_tickets").select("id").eq("user_id", userId);
+        if (ticketLookupError) throw ticketLookupError;
+        const ticketIds = (tickets || []).map(x => x.id);
+        if (ticketIds.length) {
+          await run("Delete support messages", await root.from("support_ticket_messages").delete().in("ticket_id", ticketIds));
+          await run("Delete support tickets", await root.from("support_tickets").delete().in("id", ticketIds));
+        }
+        await run("Unassign support tickets", await root.from("support_tickets").update({ assigned_to: null }).eq("assigned_to", userId));
+        const { data: conversations, error: conversationLookupError } = await root.from("ai_conversations").select("id").eq("user_id", userId);
+        if (conversationLookupError) throw conversationLookupError;
+        const conversationIds = (conversations || []).map(x => x.id);
+        if (conversationIds.length) await run("Delete AI messages", await root.from("ai_messages").delete().in("conversation_id", conversationIds));
+        await run("Delete AI conversations", await root.from("ai_conversations").delete().eq("user_id", userId));
+        await run("Delete AI usage", await root.from("ai_usage_daily").delete().eq("user_id", userId));
+        await run("Delete Amin payment requests", await root.from("amin_payment_requests").delete().or("amin_user_id.eq." + userId + ",created_by.eq." + userId));
+        await run("Clear payment verification references", await root.from("amin_payment_requests").update({ verified_by: null }).eq("verified_by", userId));
+        await run("Delete notifications", await root.from("notifications").delete().eq("user_id", userId));
+        await run("Delete saved addresses", await root.from("user_addresses").delete().eq("user_id", userId));
+        await run("Delete Amin profile", await root.from("amin_profiles").delete().eq("user_id", userId));
+        await run("Delete team attendance", await root.from("team_attendance").delete().eq("member_user_id", userId));
+        await run("Delete assigned team tasks", await root.from("team_member_tasks").delete().eq("assigned_to", userId));
+        await run("Clear created-by task references", await root.from("team_member_tasks").update({ created_by: null }).eq("created_by", userId));
+        await run("Clear team added-by references", await root.from("admin_team_members").update({ added_by: null }).eq("added_by", userId));
+        await run("Clear announcement creator references", await root.from("admin_announcements").update({ created_by: null }).eq("created_by", userId));
+        await run("Clear settings editor references", await root.from("admin_settings").update({ updated_by: null }).eq("updated_by", userId));
+        await run("Clear audit actor references", await root.from("admin_audit_logs").update({ actor_user_id: null }).eq("actor_user_id", userId));
+        await run("Clear payment verifier references", await root.from("payment_records").update({ verified_by: null }).eq("verified_by", userId));
+        await run("Delete user profile", await root.from("user_profiles").delete().eq("id", userId));
+        const { error: deleteError } = await root.auth.admin.deleteUser(userId);
+        if (deleteError) throw deleteError;
+      } catch (deleteFailure) {
+        return reply({ error: "Account deletion stopped safely: " + (deleteFailure instanceof Error ? deleteFailure.message : String(deleteFailure)) }, 400);
+      }
+      await audit("account_permanently_deleted","auth_user",userId,{email:existing.user.email||null,related_records_removed:true});
       return reply({ success: true, user_id: userId, deleted: true });
     }
 
