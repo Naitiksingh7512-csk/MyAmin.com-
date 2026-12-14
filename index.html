@@ -2231,15 +2231,23 @@ function applyLanguage(lang){
   document.documentElement.lang=lang;
   try{localStorage.setItem("myamin_language",lang);}catch(e){}
   // Apply the language to the page first; optional data refreshes must never block the switch.
+  // Always translate from the canonical English phrase. The previous code
+  // looked up English originals in the Hindi-to-English map when switching
+  // back to English, so the UI stayed Hindi after the first toggle.
+  const translateOriginal=(original,target)=>{
+    const english=phraseMap.hi[original] ? original : (phraseMap.en[original] || original);
+    if(target==="en") return english;
+    return phraseMap.hi[english] || phraseMap.hi[original] || original;
+  };
   staticTextNodes.forEach(item=>{
     if(!item.node?.isConnected)return;
-    const translated=phraseMap[lang][item.original];
-    if(translated)item.node.nodeValue=item.leading+translated+item.trailing;
+    const translated=translateOriginal(item.original,lang);
+    item.node.nodeValue=item.leading+translated+item.trailing;
   });
   staticAttrs.forEach(item=>{
     if(!item.el?.isConnected)return;
-    const translated=phraseMap[lang][item.original];
-    if(translated)item.el.setAttribute(item.attr,translated);
+    const translated=translateOriginal(item.original,lang);
+    item.el.setAttribute(item.attr,translated);
   });
   document.querySelectorAll("[data-en-placeholder][data-hi-placeholder]").forEach(el=>{
     el.placeholder=el.getAttribute("data-"+lang+"-placeholder")||"";
