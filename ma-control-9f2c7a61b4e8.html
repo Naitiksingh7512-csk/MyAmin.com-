@@ -844,7 +844,7 @@ async function exportAminReportCsv(account,profileUid){
  a.href=url;a.download="MyAmin-Amin-Report-"+String(profileUid||"profile").replace(/[^a-z0-9_-]/gi,"_")+".csv";
  document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
 }
-document.addEventListener("click",function(event){const button=event.target.closest("[data-amin-more-details]");if(!button)return;event.preventDefault();event.stopPropagation();showAminMoreDetails(button.getAttribute("data-amin-more-details"),button);},true);
+
 async function showAminMoreDetails(profileUid,trigger){
  if(!profileUid){notify(lang==="hi"?"अमीन प्रोफ़ाइल ID नहीं मिली।":"Amin profile ID is missing.");return;}
  if(trigger)trigger.disabled=true;
