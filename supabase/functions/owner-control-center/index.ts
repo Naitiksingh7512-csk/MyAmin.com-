@@ -193,11 +193,13 @@ Deno.serve(async (req: Request) => {
           await run("Delete support messages", await root.from("support_ticket_messages").delete().in("ticket_id", ticketIds));
           await run("Delete support tickets", await root.from("support_tickets").delete().in("id", ticketIds));
         }
+        await run("Delete user's support messages", await root.from("support_ticket_messages").delete().eq("sender_user_id", userId));
         await run("Unassign support tickets", await root.from("support_tickets").update({ assigned_to: null }).eq("assigned_to", userId));
         const { data: conversations, error: conversationLookupError } = await root.from("ai_conversations").select("id").eq("user_id", userId);
         if (conversationLookupError) throw conversationLookupError;
         const conversationIds = (conversations || []).map(x => x.id);
         if (conversationIds.length) await run("Delete AI messages", await root.from("ai_messages").delete().in("conversation_id", conversationIds));
+        await run("Delete user's AI messages", await root.from("ai_messages").delete().eq("user_id", userId));
         await run("Delete AI conversations", await root.from("ai_conversations").delete().eq("user_id", userId));
         await run("Delete AI usage", await root.from("ai_usage_daily").delete().eq("user_id", userId));
         await run("Delete Amin payment requests", await root.from("amin_payment_requests").delete().or("amin_user_id.eq." + userId + ",created_by.eq." + userId));
