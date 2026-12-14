@@ -2322,29 +2322,63 @@ window.toggleMyAminLanguage=function(){
   const next=currentLang==="en"?"hi":"en";
   applyLanguage(next);
 };
-const languageButton=$("languageBtn");
-if(languageButton){
-  languageButton.onclick=null;
-  languageButton.addEventListener("click",event=>{
-    event.preventDefault();event.stopImmediatePropagation();
-    const next=currentLang==="hi"?"en":"hi";
-    try{
-      currentLang=next;
-      applyLanguage(next);
-      languageButton.textContent=next==="hi"?"English | हिंदी":"हिंदी | English";
-      languageButton.setAttribute("aria-label",next==="hi"?"वेबसाइट की भाषा English करें":"Change website language to Hindi");
-      languageButton.setAttribute("aria-pressed",next==="hi"?"true":"false");
-      document.documentElement.lang=next;
-      try{localStorage.setItem("myamin_language",next);}catch(_){}
-    }catch(error){
-      console.error("MyAmin language switch failed",error);
-      if(typeof toast==="function")toast((next==="hi"?"भाषा बदलने में समस्या: ":"Language switch failed: ")+(error.message||"Unknown error"));
-    }
-  },{capture:true});
-  languageButton.style.touchAction="manipulation";
-  languageButton.setAttribute("aria-label","Change website language");
-  languageButton.setAttribute("aria-live","polite");
+// Reliable language switch: derive state from the document, not stale closure state.
+function setMyAminLanguage(target){
+  const lang=target==="hi"?"hi":"en";
+  currentLang=lang;
+  document.documentElement.lang=lang;
+  document.documentElement.setAttribute("data-language",lang);
+  try{localStorage.setItem("myamin_language",lang);}catch(_){}
+  // Re-apply canonical translations across the whole live document.
+  document.querySelectorAll("[data-en][data-hi]").forEach(el=>{
+    const value=el.getAttribute("data-"+lang);
+    if(value===null)return;
+    if(el.children.length===0){el.textContent=value;return;}
+    const textNodes=[...el.childNodes].filter(n=>n.nodeType===Node.TEXT_NODE&&n.nodeValue.trim());
+    if(textNodes.length===1)textNodes[0].nodeValue=value;
+  });
+  // Translate known static phrases from their canonical English/Hindi pairs.
+  const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+  let node;
+  while((node=walker.nextNode())){
+    if(node.parentElement?.closest("script,style,[data-en][data-hi]"))continue;
+    const raw=node.nodeValue, key=raw.trim();
+    const translated=lang==="hi"?(phraseMap.hi[key]||key):(phraseMap.en[key]||key);
+    if(translated!==key)node.nodeValue=raw.replace(key,translated);
+  }
+  document.querySelectorAll("input[ data-en-placeholder ],input[data-en-placeholder][data-hi-placeholder],textarea[data-en-placeholder][data-hi-placeholder]").forEach(el=>{
+    el.placeholder=el.getAttribute("data-"+lang+"-placeholder")||el.placeholder;
+  });
+  const button=document.getElementById("languageBtn");
+  if(button){
+    button.textContent=lang==="hi"?"English | हिंदी":"हिंदी | English";
+    button.setAttribute("aria-label",lang==="hi"?"वेबसाइट की भाषा English करें":"Change website language to Hindi");
+    button.setAttribute("aria-pressed",lang==="hi"?"true":"false");
+  }
+  const portal=document.getElementById("portalSearch");
+  if(portal)portal.placeholder=lang==="hi"?"राज्य या पोर्टल खोजें…":"Search state or portal…";
+  const search=document.getElementById("siteSearch");
+  if(search)search.placeholder=lang==="hi"?"सेवाएँ या प्रोफ़ाइल ID खोजें…":"Search services or Profile ID…";
+  const login=document.getElementById("navLoginBtn");
+  if(login)login.textContent=lang==="hi"?"लॉगिन":"Login";
+  try{applyAminRegistrationLanguage(lang);}catch(error){console.warn("Registration language:",error);}
+  try{syncCalculatorLanguage(lang);}catch(error){console.warn("Calculator language:",error);}
+  try{renderSmartSearch();}catch(error){console.warn("Search language:",error);}
+  try{renderPortals();}catch(error){console.warn("Portal language:",error);}
 }
+window.applyLanguage=setMyAminLanguage;
+window.toggleMyAminLanguage=function(){setMyAminLanguage(document.documentElement.lang==="hi"?"en":"hi");};
+document.addEventListener("click",event=>{
+  const button=event.target?.closest?.("#languageBtn");
+  if(!button)return;
+  event.preventDefault();
+  event.stopPropagation();
+  setMyAminLanguage(document.documentElement.lang==="hi"?"en":"hi");
+},true);
+document.addEventListener("DOMContentLoaded",()=>{
+  const saved=(()=>{try{return localStorage.getItem("myamin_language")==="hi"?"hi":"en";}catch(_){return "en";}})();
+  setMyAminLanguage(saved);
+});
 collectStaticText();
 applyLanguage(currentLang);
 refreshAminMenuProfile();
